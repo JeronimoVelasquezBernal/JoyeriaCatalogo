@@ -7,6 +7,20 @@
     <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
 </head>
+<script>
+    function toggleMenu() {
+        const dropdown = document.getElementById('perfilDropdown');
+        dropdown.classList.toggle('activo');
+    }
+
+    document.addEventListener('click', function(e) {
+        const menu = document.querySelector('.perfil-menu');
+        if (menu && !menu.contains(e.target)) {
+            const dropdown = document.getElementById('perfilDropdown');
+            if (dropdown) dropdown.classList.remove('activo');
+        }
+    });
+</script>
 <body>
 
 <div th:replace="~{fragmentos/navbar :: navbar}"></div>
@@ -40,21 +54,14 @@
                 <span style="color:#C9A84C; font-weight:bold;"
                       th:text="'Pedido #' + ${pedido.id}">Pedido #0</span>
                 <span style="color:#555; font-size:0.85rem; margin-left:1rem;"
-                      th:text="${#temporals.format(pedido.fechaPedido,
-                                'dd/MM/yyyy HH:mm')}">Fecha</span>
+                      th:text="${pedido.fechaPedido != null ? #temporals.format(pedido.fechaPedido, 'dd/MM/yyyy HH:mm') : 'Sin fecha'}">Fecha</span>
             </div>
             <span th:text="${pedido.estado}"
-                  th:style="${pedido.estado == 'PENDIENTE'} ?
-                            'background:rgba(201,168,76,0.15);
-                             color:#C9A84C; padding:3px 12px;
-                             border-radius:12px; font-size:0.8rem;' :
-                            ${pedido.estado == 'ENTREGADO'} ?
-                            'background:rgba(67,160,71,0.15);
-                             color:#43A047; padding:3px 12px;
-                             border-radius:12px; font-size:0.8rem;' :
-                            'background:rgba(85,85,85,0.15);
-                             color:#aaa; padding:3px 12px;
-                             border-radius:12px; font-size:0.8rem;'">
+                  th:style="${pedido.estado == 'PENDIENTE' ?
+                            'background:rgba(201,168,76,0.15);color:#C9A84C;padding:3px 12px;border-radius:12px;font-size:0.8rem;' :
+                            (pedido.estado == 'ENTREGADO' ?
+                            'background:rgba(67,160,71,0.15);color:#43A047;padding:3px 12px;border-radius:12px;font-size:0.8rem;' :
+                            'background:rgba(85,85,85,0.15);color:#aaa;padding:3px 12px;border-radius:12px;font-size:0.8rem;')}">
                 PENDIENTE
             </span>
         </div>
