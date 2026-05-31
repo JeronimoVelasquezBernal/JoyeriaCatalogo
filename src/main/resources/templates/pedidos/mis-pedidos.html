@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <meta charset="UTF-8"/>
+    <title>Mis Pedidos - Joyeria GIGI 18K</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<div th:replace="~{fragmentos/navbar :: navbar}"></div>
+
+<div style="max-width:900px; margin:2rem auto; padding:0 1rem;">
+
+    <h2 style="font-family:'Playfair Display',serif;
+               color:#C9A84C; margin-bottom:1.5rem;">
+        Mis Pedidos
+    </h2>
+
+    <!-- Sin pedidos -->
+    <div th:if="${#lists.isEmpty(pedidos)}"
+         style="text-align:center; padding:4rem; color:#555;">
+        <p style="font-size:3rem;">📦</p>
+        <p style="font-size:1.1rem; margin-bottom:1rem;">
+            Aún no tienes pedidos
+        </p>
+        <a th:href="@{/productos}" class="btn-dorado">Ver productos</a>
+    </div>
+
+    <!-- Lista de pedidos -->
+    <div th:each="pedido : ${pedidos}"
+         style="background:#1A1A1A; border:1px solid #2A2A2A;
+                border-radius:8px; padding:1.5rem; margin-bottom:1rem;">
+
+        <div style="display:flex; justify-content:space-between;
+                    align-items:center; margin-bottom:1rem;
+                    flex-wrap:wrap; gap:0.5rem;">
+            <div>
+                <span style="color:#C9A84C; font-weight:bold;"
+                      th:text="'Pedido #' + ${pedido.id}">Pedido #0</span>
+                <span style="color:#555; font-size:0.85rem; margin-left:1rem;"
+                      th:text="${#temporals.format(pedido.fechaPedido,
+                                'dd/MM/yyyy HH:mm')}">Fecha</span>
+            </div>
+            <span th:text="${pedido.estado}"
+                  th:style="${pedido.estado == 'PENDIENTE'} ?
+                            'background:rgba(201,168,76,0.15);
+                             color:#C9A84C; padding:3px 12px;
+                             border-radius:12px; font-size:0.8rem;' :
+                            ${pedido.estado == 'ENTREGADO'} ?
+                            'background:rgba(67,160,71,0.15);
+                             color:#43A047; padding:3px 12px;
+                             border-radius:12px; font-size:0.8rem;' :
+                            'background:rgba(85,85,85,0.15);
+                             color:#aaa; padding:3px 12px;
+                             border-radius:12px; font-size:0.8rem;'">
+                PENDIENTE
+            </span>
+        </div>
+
+        <div style="border-top:1px solid #2A2A2A; padding-top:1rem;">
+            <div th:each="item : ${pedido.items}"
+                 style="display:flex; justify-content:space-between;
+                        padding:0.4rem 0; font-size:0.9rem;">
+                <span style="color:#aaa;"
+                      th:text="${item.producto.nombre} +
+                               ' x' + ${item.cantidad}">Producto</span>
+                <span style="color:white;"
+                      th:text="'$' + ${#numbers.formatDecimal(
+                                item.precioUnitario * item.cantidad,
+                                1, 'COMMA', 0, 'POINT')}">$0</span>
+            </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between;
+                    align-items:center; margin-top:1rem;
+                    padding-top:1rem; border-top:1px solid #2A2A2A;">
+            <div>
+                <span style="color:#555; font-size:0.85rem;">Envío a: </span>
+                <span style="color:#aaa; font-size:0.85rem;"
+                      th:text="${pedido.ciudad}">Ciudad</span>
+            </div>
+            <span style="color:#C9A84C; font-size:1.2rem; font-weight:bold;"
+                  th:text="'$' + ${#numbers.formatDecimal(
+                            pedido.total, 1, 'COMMA', 0, 'POINT')}">$0</span>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>© 2024 <span>Joyeria GIGI 18K</span> — Todos los derechos reservados</p>
+</footer>
+
+</body>
+</html>
