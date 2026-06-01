@@ -28,4 +28,7 @@ public class PedidoItem {
 
     @Column(name = "precio_unitario", nullable = false)
     private Double precioUnitario;
+
+    @Column(name = "costo_unitario", nullable = false)
+    private Double costoUnitario;
 }

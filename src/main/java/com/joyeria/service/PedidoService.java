@@ -45,6 +45,8 @@ public class PedidoService {
                     .producto(ci.getProducto())
                     .cantidad(ci.getCantidad())
                     .precioUnitario(ci.getProducto().getPrecio())
+                    .costoUnitario(ci.getProducto().getCosto() != null
+                            ? ci.getProducto().getCosto() : 0.0)
                     .build();
             pedidoItems.add(pi);
 

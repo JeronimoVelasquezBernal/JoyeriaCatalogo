@@ -5,6 +5,7 @@ import com.joyeria.model.Producto;
 import com.joyeria.repository.UsuarioRepository;
 import com.joyeria.service.*;
 import lombok.RequiredArgsConstructor;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -28,6 +29,7 @@ public class AdminController {
     private final NotificacionService notificacionService;
     private final CarritoService carritoService;
     private final PedidoService pedidoService;
+    private final FinanzasService finanzasService;
     private final UsuarioRepository usuarioRepository;
 
     @ModelAttribute
@@ -177,6 +179,60 @@ public class AdminController {
         redirectAttributes.addFlashAttribute("mensaje",
                 "Notificación enviada a todos los usuarios");
         return "redirect:/admin/notificaciones";
+    }
+
+    @GetMapping("/finanzas")
+    public String finanzas(@RequestParam(required = false) String periodo,
+                           @RequestParam(required = false) String desde,
+                           @RequestParam(required = false) String hasta,
+                           Model model) {
+        if (periodo == null) periodo = "mes";
+
+        FinanzasService.ResumenFinanciero resumen;
+        LocalDateTime desdeDate, hastaDate;
+
+        switch (periodo) {
+            case "hoy" -> {
+                resumen = finanzasService.calcularHoy();
+                desdeDate = java.time.LocalDate.now().atStartOfDay();
+                hastaDate = desdeDate.plusDays(1).minusSeconds(1);
+            }
+            case "semana" -> {
+                resumen = finanzasService.calcularEstaSemana();
+                hastaDate = java.time.LocalDateTime.now();
+                desdeDate = hastaDate.minusDays(7);
+            }
+            case "anio" -> {
+                resumen = finanzasService.calcularEsteAnio();
+                desdeDate = java.time.LocalDate.now().withDayOfYear(1).atStartOfDay();
+                hastaDate = java.time.LocalDateTime.now();
+            }
+            case "total" -> {
+                resumen = finanzasService.calcularTotal();
+                desdeDate = java.time.LocalDateTime.of(2000, 1, 1, 0, 0);
+                hastaDate = java.time.LocalDateTime.now();
+            }
+            case "personalizado" -> {
+                desdeDate = (desde != null && !desde.isEmpty())
+                        ? java.time.LocalDate.parse(desde).atStartOfDay()
+                        : java.time.LocalDate.now().withDayOfMonth(1).atStartOfDay();
+                hastaDate = (hasta != null && !hasta.isEmpty())
+                        ? java.time.LocalDate.parse(hasta).atTime(23, 59, 59)
+                        : java.time.LocalDateTime.now();
+                resumen = finanzasService.calcular(desdeDate, hastaDate);
+            }
+            default -> {
+                resumen = finanzasService.calcularEsteMes();
+                desdeDate = java.time.LocalDate.now().withDayOfMonth(1).atStartOfDay();
+                hastaDate = java.time.LocalDateTime.now();
+            }
+        }
+
+        model.addAttribute("resumen", resumen);
+        model.addAttribute("periodo", periodo);
+        model.addAttribute("desde", desde);
+        model.addAttribute("hasta", hasta);
+        return "admin/finanzas";
     }
 
     @GetMapping("/pedidos")

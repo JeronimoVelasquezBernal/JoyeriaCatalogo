@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <meta charset="UTF-8"/>
+    <title>Finanzas - Admin Joyeria GIGI 18K</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+</head>
+<script>
+    function toggleMenu() {
+        const dropdown = document.getElementById('perfilDropdown');
+        dropdown.classList.toggle('activo');
+    }
+    document.addEventListener('click', function(e) {
+        const menu = document.querySelector('.perfil-menu');
+        if (menu && !menu.contains(e.target)) {
+            const dropdown = document.getElementById('perfilDropdown');
+            if (dropdown) dropdown.classList.remove('activo');
+        }
+    });
+    function togglePersonalizado() {
+        const div = document.getElementById('rangoPersonalizado');
+        div.style.display = div.style.display === 'none' ? 'flex' : 'none';
+    }
+</script>
+<body>
+
+<div th:replace="~{fragmentos/navbar :: navbar}"></div>
+
+<div class="admin-layout">
+
+    <div class="admin-sidebar">
+        <a th:href="@{/admin}">📊 Dashboard</a>
+        <a th:href="@{/admin/productos}">💎 Productos</a>
+        <a th:href="@{/admin/categorias}">🏷️ Categorías</a>
+        <a th:href="@{/admin/usuarios}">👥 Usuarios</a>
+        <a th:href="@{/admin/pedidos}">📦 Pedidos</a>
+        <a th:href="@{/admin/finanzas}" class="activo">💰 Finanzas</a>
+        <a th:href="@{/admin/notificaciones}">📢 Notificaciones</a>
+        <a th:href="@{/inicio}">🏠 Ver tienda</a>
+    </div>
+
+    <div class="admin-content">
+        <h1 class="admin-titulo">💰 Finanzas</h1>
+
+        <!-- Filtros de período -->
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.5rem; align-items:center;">
+            <a th:href="@{/admin/finanzas(periodo='hoy')}"
+               th:classappend="${periodo == 'hoy'} ? ' btn-dorado' : ''"
+               class="btn-outline" style="font-size:0.85rem; padding:0.4rem 1rem;">Hoy</a>
+            <a th:href="@{/admin/finanzas(periodo='semana')}"
+               th:classappend="${periodo == 'semana'} ? ' btn-dorado' : ''"
+               class="btn-outline" style="font-size:0.85rem; padding:0.4rem 1rem;">Esta semana</a>
+            <a th:href="@{/admin/finanzas(periodo='mes')}"
+               th:classappend="${periodo == 'mes'} ? ' btn-dorado' : ''"
+               class="btn-outline" style="font-size:0.85rem; padding:0.4rem 1rem;">Este mes</a>
+            <a th:href="@{/admin/finanzas(periodo='anio')}"
+               th:classappend="${periodo == 'anio'} ? ' btn-dorado' : ''"
+               class="btn-outline" style="font-size:0.85rem; padding:0.4rem 1rem;">Este año</a>
+            <a th:href="@{/admin/finanzas(periodo='total')}"
+               th:classappend="${periodo == 'total'} ? ' btn-dorado' : ''"
+               class="btn-outline" style="font-size:0.85rem; padding:0.4rem 1rem;">Todo el tiempo</a>
+            <button onclick="togglePersonalizado()" class="btn-outline"
+                    style="font-size:0.85rem; padding:0.4rem 1rem;">
+                📅 Personalizado
+            </button>
+        </div>
+
+        <!-- Rango personalizado -->
+        <div id="rangoPersonalizado"
+             style="display:none; gap:1rem; align-items:flex-end;
+                    flex-wrap:wrap; margin-bottom:1.5rem;
+                    background:#1A1A1A; border:1px solid #2A2A2A;
+                    border-radius:8px; padding:1rem;">
+            <form th:action="@{/admin/finanzas}" method="get"
+                  style="display:flex; gap:1rem; align-items:flex-end; flex-wrap:wrap;">
+                <input type="hidden" name="periodo" value="personalizado"/>
+                <div>
+                    <label style="color:#aaa; font-size:0.8rem; display:block; margin-bottom:0.3rem;">Desde</label>
+                    <input type="date" name="desde" th:value="${desde}"
+                           style="background:#0A0A0A; border:1px solid #2A2A2A;
+                                  color:white; padding:0.4rem 0.6rem; border-radius:4px;"/>
+                </div>
+                <div>
+                    <label style="color:#aaa; font-size:0.8rem; display:block; margin-bottom:0.3rem;">Hasta</label>
+                    <input type="date" name="hasta" th:value="${hasta}"
+                           style="background:#0A0A0A; border:1px solid #2A2A2A;
+                                  color:white; padding:0.4rem 0.6rem; border-radius:4px;"/>
+                </div>
+                <button type="submit" class="btn-dorado" style="padding:0.4rem 1rem;">
+                    Consultar
+                </button>
+            </form>
+        </div>
+
+        <!-- Tarjetas resumen -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr));
+                    gap:1rem; margin-bottom:2rem;">
+
+            <div class="stat-card" style="border-color:#43A047;">
+                <p style="color:#555; font-size:0.8rem; margin-bottom:0.5rem;">💚 INGRESOS</p>
+                <p style="color:#43A047; font-size:1.5rem; font-weight:bold; word-break:break-all;"
+                   th:text="'$' + ${#numbers.formatDecimal(resumen.ingresos(), 1, 'COMMA', 0, 'POINT')}">$0</p>
+                <p style="color:#555; font-size:0.8rem;">Precio de venta</p>
+            </div>
+
+            <div class="stat-card" style="border-color:#E53935;">
+                <p style="color:#555; font-size:0.8rem; margin-bottom:0.5rem;">🔴 EGRESOS</p>
+                <p style="color:#E53935; font-size:1.5rem; font-weight:bold; word-break:break-all;"
+                   th:text="'$' + ${#numbers.formatDecimal(resumen.egresos(), 1, 'COMMA', 0, 'POINT')}">$0</p>
+                <p style="color:#555; font-size:0.8rem;">Costo de las joyas</p>
+            </div>
+
+            <div class="stat-card" th:style="${resumen.ganancia() >= 0} ? 'border-color:#C9A84C;' : 'border-color:#E53935;'">
+                <p style="color:#555; font-size:0.8rem; margin-bottom:0.5rem;">✨ GANANCIA</p>
+                <p th:style="${resumen.ganancia() >= 0} ? 'color:#C9A84C; font-size:1.5rem; font-weight:bold; word-break:break-all;' : 'color:#E53935; font-size:1.5rem; font-weight:bold; word-break:break-all;'"
+                   th:text="'$' + ${#numbers.formatDecimal(resumen.ganancia(), 1, 'COMMA', 0, 'POINT')}">$0</p>
+                <p style="color:#555; font-size:0.8rem;">Ingresos − Egresos</p>
+            </div>
+
+            <div class="stat-card">
+                <p style="color:#555; font-size:0.8rem; margin-bottom:0.5rem;">📦 UNIDADES</p>
+                <p style="color:white; font-size:1.5rem; font-weight:bold;"
+                   th:text="${resumen.unidadesVendidas()}">0</p>
+                <p style="color:#555; font-size:0.8rem;">Joyas vendidas</p>
+            </div>
+
+            <!-- Margen de ganancia -->
+            <div class="stat-card">
+                <p style="color:#555; font-size:0.8rem; margin-bottom:0.5rem;">📈 MARGEN</p>
+                <p style="color:#C9A84C; font-size:1.5rem; font-weight:bold;"
+                   th:text="${resumen.ingresos() > 0} ?
+                            ${#numbers.formatDecimal((resumen.ganancia() / resumen.ingresos()) * 100, 1, 'POINT', 1, 'POINT')} + '%'
+                            : '0%'">0%</p>
+                <p style="color:#555; font-size:0.8rem;">Margen bruto</p>
+            </div>
+        </div>
+
+        <!-- Nota si no hay costos cargados -->
+        <div th:if="${resumen.egresos() == 0 and resumen.ingresos() > 0}"
+             style="background:rgba(201,168,76,0.1); border:1px solid #C9A84C;
+                    border-radius:8px; padding:1rem; color:#C9A84C; font-size:0.9rem;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Los egresos aparecen en $0 porque los productos aún no tienen el campo
+            <strong>Costo</strong> definido. Ve a
+            <a th:href="@{/admin/productos}" style="color:#C9A84C; text-decoration:underline;">
+                Admin → Productos
+            </a>
+            y edita cada producto para ingresar su costo.
+        </div>
+
+    </div>
+</div>
+
+<footer class="footer">
+    <p>© 2024 <span>Joyeria GIGI 18K</span> — Todos los derechos reservados</p>
+</footer>
+
+<script th:if="${periodo == 'personalizado'}">
+    document.getElementById('rangoPersonalizado').style.display = 'flex';
+</script>
+
+</body>
+</html>
