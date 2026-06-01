@@ -16,7 +16,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
-import java.nio.file.*;
 
 @Controller
 @RequestMapping("/admin")
@@ -30,6 +29,7 @@ public class AdminController {
     private final CarritoService carritoService;
     private final PedidoService pedidoService;
     private final FinanzasService finanzasService;
+    private final ImagenService imagenService;
     private final UsuarioRepository usuarioRepository;
 
     @ModelAttribute
@@ -80,22 +80,14 @@ public class AdminController {
                                   RedirectAttributes redirectAttributes) {
         try {
             if (!imagen.isEmpty()) {
-                String nombreArchivo = System.currentTimeMillis()
-                        + "_" + imagen.getOriginalFilename();
-                Path ruta = Paths.get(
-                        "src/main/resources/static/images/productos/");
-                Files.createDirectories(ruta);
-                Files.copy(imagen.getInputStream(),
-                        ruta.resolve(nombreArchivo),
-                        StandardCopyOption.REPLACE_EXISTING);
-                producto.setImagenUrl("/images/productos/" + nombreArchivo);
+                producto.setImagenUrl(imagenService.guardar(imagen));
             }
             productoService.guardar(producto);
             redirectAttributes.addFlashAttribute("mensaje",
                     "Producto guardado correctamente");
         } catch (IOException e) {
             redirectAttributes.addFlashAttribute("error",
-                    "Error al guardar la imagen");
+                    "Error al guardar la imagen: " + e.getMessage());
         }
         return "redirect:/admin/productos";
     }
@@ -116,15 +108,10 @@ public class AdminController {
                                      RedirectAttributes redirectAttributes) {
         try {
             if (!imagen.isEmpty()) {
-                String nombreArchivo = System.currentTimeMillis()
-                        + "_" + imagen.getOriginalFilename();
-                Path ruta = Paths.get(
-                        "src/main/resources/static/images/productos/");
-                Files.createDirectories(ruta);
-                Files.copy(imagen.getInputStream(),
-                        ruta.resolve(nombreArchivo),
-                        StandardCopyOption.REPLACE_EXISTING);
-                producto.setImagenUrl("/images/productos/" + nombreArchivo);
+                // Eliminar imagen anterior si estaba en uploads
+                productoService.buscarPorId(producto.getId())
+                        .ifPresent(p -> imagenService.eliminar(p.getImagenUrl()));
+                producto.setImagenUrl(imagenService.guardar(imagen));
             } else {
                 productoService.buscarPorId(producto.getId())
                         .ifPresent(p -> producto.setImagenUrl(p.getImagenUrl()));
@@ -135,7 +122,7 @@ public class AdminController {
                     "Producto actualizado correctamente");
         } catch (IOException e) {
             redirectAttributes.addFlashAttribute("error",
-                    "Error al actualizar la imagen");
+                    "Error al actualizar la imagen: " + e.getMessage());
         }
         return "redirect:/admin/productos";
     }
