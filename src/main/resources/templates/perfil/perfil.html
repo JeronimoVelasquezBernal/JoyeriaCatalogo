@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <meta charset="UTF-8"/>
+    <title>Mi Perfil - Joyeria GIGI 18K</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+</head>
+<script>
+    function toggleMenu() {
+        const dropdown = document.getElementById('perfilDropdown');
+        dropdown.classList.toggle('activo');
+    }
+    document.addEventListener('click', function(e) {
+        const menu = document.querySelector('.perfil-menu');
+        if (menu && !menu.contains(e.target)) {
+            const dropdown = document.getElementById('perfilDropdown');
+            if (dropdown) dropdown.classList.remove('activo');
+        }
+    });
+</script>
+<body>
+
+<div th:replace="~{fragmentos/navbar :: navbar}"></div>
+
+<div style="max-width:600px; margin:3rem auto; padding:0 1rem;">
+
+    <h2 style="font-family:'Playfair Display',serif; color:#C9A84C; margin-bottom:1.5rem;">
+        <i class="fa-regular fa-circle-user"></i> Mi Perfil
+    </h2>
+
+    <!-- Mensajes -->
+    <div th:if="${mensaje}"
+         style="background:rgba(67,160,71,0.15); border:1px solid #43A047;
+                color:#43A047; padding:0.75rem 1rem; border-radius:6px; margin-bottom:1rem;">
+        <i class="fa-solid fa-check"></i>
+        <span th:text="${mensaje}"></span>
+    </div>
+    <div th:if="${error}"
+         style="background:rgba(229,57,53,0.15); border:1px solid #E53935;
+                color:#E53935; padding:0.75rem 1rem; border-radius:6px; margin-bottom:1rem;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span th:text="${error}"></span>
+    </div>
+
+    <form th:action="@{/perfil/actualizar}" method="post"
+          style="background:#1A1A1A; border:1px solid #2A2A2A;
+                 border-radius:8px; padding:2rem;">
+
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <!-- Datos no editables -->
+        <div style="margin-bottom:1.5rem; padding-bottom:1.5rem; border-bottom:1px solid #2A2A2A;">
+            <p style="color:#555; font-size:0.8rem; margin-bottom:0.25rem;">Correo electrónico</p>
+            <p style="color:#aaa;" th:text="${usuario.correo}">correo@email.com</p>
+
+            <p style="color:#555; font-size:0.8rem; margin-bottom:0.25rem; margin-top:1rem;">Cédula</p>
+            <p style="color:#aaa;" th:text="${usuario.cedula}">000000000</p>
+
+            <p style="color:#555; font-size:0.8rem; margin-bottom:0.25rem; margin-top:1rem;">Miembro desde</p>
+            <p style="color:#aaa;"
+               th:text="${usuario.fechaRegistro != null ? usuario.fechaRegistro.toString().substring(0,10) : '-'}">
+                2024-01-01
+            </p>
+        </div>
+
+        <!-- Datos editables -->
+        <h3 style="color:#C9A84C; font-size:0.95rem; margin-bottom:1rem;">Datos personales</h3>
+
+        <div style="margin-bottom:1rem;">
+            <label style="color:#aaa; font-size:0.85rem; display:block; margin-bottom:0.4rem;">
+                Nombre completo
+            </label>
+            <input type="text" name="nombre" th:value="${usuario.nombre}" required
+                   style="width:100%; background:#0A0A0A; border:1px solid #2A2A2A;
+                          color:white; padding:0.6rem 0.8rem; border-radius:6px;
+                          font-size:0.95rem; box-sizing:border-box;"/>
+        </div>
+
+        <div style="margin-bottom:1.5rem;">
+            <label style="color:#aaa; font-size:0.85rem; display:block; margin-bottom:0.4rem;">
+                Teléfono
+            </label>
+            <input type="text" name="telefono" th:value="${usuario.telefono}"
+                   style="width:100%; background:#0A0A0A; border:1px solid #2A2A2A;
+                          color:white; padding:0.6rem 0.8rem; border-radius:6px;
+                          font-size:0.95rem; box-sizing:border-box;"/>
+        </div>
+
+        <!-- Cambiar contraseña -->
+        <h3 style="color:#C9A84C; font-size:0.95rem; margin-bottom:0.5rem;
+                   padding-top:1.5rem; border-top:1px solid #2A2A2A;">
+            Cambiar contraseña <span style="color:#555; font-size:0.8rem;">(opcional)</span>
+        </h3>
+        <p style="color:#555; font-size:0.8rem; margin-bottom:1rem;">
+            Deja los campos en blanco si no deseas cambiarla.
+        </p>
+
+        <div style="margin-bottom:1rem;">
+            <label style="color:#aaa; font-size:0.85rem; display:block; margin-bottom:0.4rem;">
+                Contraseña actual
+            </label>
+            <input type="password" name="passwordActual"
+                   style="width:100%; background:#0A0A0A; border:1px solid #2A2A2A;
+                          color:white; padding:0.6rem 0.8rem; border-radius:6px;
+                          font-size:0.95rem; box-sizing:border-box;"/>
+        </div>
+
+        <div style="margin-bottom:1.5rem;">
+            <label style="color:#aaa; font-size:0.85rem; display:block; margin-bottom:0.4rem;">
+                Nueva contraseña
+            </label>
+            <input type="password" name="passwordNuevo"
+                   style="width:100%; background:#0A0A0A; border:1px solid #2A2A2A;
+                          color:white; padding:0.6rem 0.8rem; border-radius:6px;
+                          font-size:0.95rem; box-sizing:border-box;"/>
+        </div>
+
+        <button type="submit" class="btn-dorado" style="width:100%;">
+            Guardar cambios
+        </button>
+    </form>
+</div>
+
+<footer class="footer">
+    <p>© 2024 <span>Joyeria GIGI 18K</span> — Todos los derechos reservados</p>
+</footer>
+
+</body>
+</html>

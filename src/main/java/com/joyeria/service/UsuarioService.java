@@ -47,6 +47,20 @@ public class UsuarioService {
         return usuarioRepository.save(usuario);
     }
 
+    public void actualizarPerfil(Usuario usuario, String nombre,
+                                  String telefono, String passwordActual,
+                                  String passwordNuevo) {
+        usuario.setNombre(nombre);
+        usuario.setTelefono(telefono);
+        if (passwordNuevo != null && !passwordNuevo.isBlank()) {
+            if (!passwordEncoder.matches(passwordActual, usuario.getPassword())) {
+                throw new RuntimeException("La contraseña actual es incorrecta");
+            }
+            usuario.setPassword(passwordEncoder.encode(passwordNuevo));
+        }
+        usuarioRepository.save(usuario);
+    }
+
     public void cambiarEstado(Long id) {
         usuarioRepository.findById(id).ifPresent(u -> {
             u.setActivo(!u.isActivo());
