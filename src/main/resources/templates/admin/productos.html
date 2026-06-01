@@ -314,6 +314,13 @@
                           font-size:0.9rem; box-sizing:border-box;"/>
         </div>
 
+        <!-- INFO Y PAGINACIÓN SUPERIOR -->
+        <div style="display:flex; justify-content:space-between; align-items:center;
+                    margin-bottom:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+            <span id="infoResultados" style="color:#555; font-size:0.85rem;"></span>
+            <div id="paginacionSuperior"></div>
+        </div>
+
         <!-- TABLA DE PRODUCTOS -->
         <div style="overflow-x:auto;">
             <table class="tabla-admin">
@@ -382,6 +389,10 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- PAGINACIÓN INFERIOR -->
+        <div id="paginacionInferior" style="margin-top:1rem;"></div>
+
     </div>
 </div>
 
@@ -394,7 +405,6 @@
         const dropdown = document.getElementById('perfilDropdown');
         dropdown.classList.toggle('activo');
     }
-
     document.addEventListener('click', function(e) {
         const menu = document.querySelector('.perfil-menu');
         if (menu && !menu.contains(e.target)) {
@@ -403,14 +413,79 @@
         }
     });
 
-    function filtrarProductos() {
+    const POR_PAGINA = 10;
+    let paginaActual = 1;
+
+    function getFilasFiltradas() {
         const texto = document.getElementById('buscadorProductos').value.toLowerCase();
-        const filas = document.querySelectorAll('.tabla-admin tbody tr');
-        filas.forEach(fila => {
-            const contenido = fila.textContent.toLowerCase();
-            fila.style.display = contenido.includes(texto) ? '' : 'none';
-        });
+        const todasLasFilas = Array.from(document.querySelectorAll('.tabla-admin tbody tr'));
+        return todasLasFilas.filter(f => f.textContent.toLowerCase().includes(texto));
     }
+
+    function renderizar() {
+        const filtradas = getFilasFiltradas();
+        const totalPaginas = Math.max(1, Math.ceil(filtradas.length / POR_PAGINA));
+        if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+
+        const inicio = (paginaActual - 1) * POR_PAGINA;
+        const fin = inicio + POR_PAGINA;
+
+        // Ocultar todas
+        document.querySelectorAll('.tabla-admin tbody tr').forEach(f => f.style.display = 'none');
+        // Mostrar solo las de esta página
+        filtradas.forEach((f, i) => f.style.display = (i >= inicio && i < fin) ? '' : 'none');
+
+        // Info
+        const desde = filtradas.length === 0 ? 0 : inicio + 1;
+        const hasta = Math.min(fin, filtradas.length);
+        document.getElementById('infoResultados').textContent =
+            filtradas.length === 0
+                ? 'Sin resultados'
+                : 'Mostrando ' + desde + '–' + hasta + ' de ' + filtradas.length + ' productos';
+
+        // Controles de paginación
+        const html = renderPaginacion(totalPaginas);
+        document.getElementById('paginacionSuperior').innerHTML = html;
+        document.getElementById('paginacionInferior').innerHTML = html;
+    }
+
+    function renderPaginacion(totalPaginas) {
+        if (totalPaginas <= 1) return '';
+        const btnStyle = 'padding:4px 10px; border-radius:4px; cursor:pointer; font-size:0.85rem; border:1px solid #2A2A2A;';
+        const activoStyle = btnStyle + 'background:#C9A84C; color:#0A0A0A; font-weight:bold;';
+        const normalStyle = btnStyle + 'background:#1A1A1A; color:#aaa;';
+
+        let html = '<div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">';
+        html += '<button onclick="irPagina(' + (paginaActual - 1) + ')" ' +
+                (paginaActual === 1 ? 'disabled ' : '') +
+                'style="' + normalStyle + '">‹</button>';
+        for (let i = 1; i <= totalPaginas; i++) {
+            html += '<button onclick="irPagina(' + i + ')" style="' +
+                    (i === paginaActual ? activoStyle : normalStyle) + '">' + i + '</button>';
+        }
+        html += '<button onclick="irPagina(' + (paginaActual + 1) + ')" ' +
+                (paginaActual === totalPaginas ? 'disabled ' : '') +
+                'style="' + normalStyle + '">›</button>';
+        html += '</div>';
+        return html;
+    }
+
+    function irPagina(n) {
+        const filtradas = getFilasFiltradas();
+        const totalPaginas = Math.max(1, Math.ceil(filtradas.length / POR_PAGINA));
+        if (n < 1 || n > totalPaginas) return;
+        paginaActual = n;
+        renderizar();
+        document.querySelector('.tabla-admin').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function filtrarProductos() {
+        paginaActual = 1;
+        renderizar();
+    }
+
+    // Inicializar al cargar
+    document.addEventListener('DOMContentLoaded', renderizar);
 </script>
 
 </body>
