@@ -1,4 +1,12 @@
 package com.joyeria.repository;
 
-public class UsuarioRepository {
+import com.joyeria.model.Usuario;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.Optional;
+
+public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
+    Optional<Usuario> findByCorreo(String correo);
+    Optional<Usuario> findByCedula(String cedula);
+    boolean existsByCorreo(String correo);
+    boolean existsByCedula(String cedula);
 }

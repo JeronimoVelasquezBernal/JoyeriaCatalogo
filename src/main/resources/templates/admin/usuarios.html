@@ -1,10 +1,128 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <meta charset="UTF-8"/>
+    <title>Usuarios - Admin Joyeria GIGI 18K</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
 </head>
+<script>
+    function toggleMenu() {
+        const dropdown = document.getElementById('perfilDropdown');
+        dropdown.classList.toggle('activo');
+    }
+
+    document.addEventListener('click', function(e) {
+        const menu = document.querySelector('.perfil-menu');
+        if (menu && !menu.contains(e.target)) {
+            const dropdown = document.getElementById('perfilDropdown');
+            if (dropdown) dropdown.classList.remove('activo');
+        }
+    });
+</script>
+<script>
+    function toggleMenu() {
+        const dropdown = document.getElementById('perfilDropdown');
+        dropdown.classList.toggle('activo');
+    }
+
+    document.addEventListener('click', function(e) {
+        const menu = document.querySelector('.perfil-menu');
+        if (menu && !menu.contains(e.target)) {
+            const dropdown = document.getElementById('perfilDropdown');
+            if (dropdown) dropdown.classList.remove('activo');
+        }
+    });
+</script>
 <body>
-$END$
+
+<div th:replace="~{fragmentos/navbar :: navbar}"></div>
+
+<div class="admin-layout">
+
+    <div class="admin-sidebar">
+        <a th:href="@{/admin}">📊 Dashboard</a>
+        <a th:href="@{/admin/productos}">💎 Productos</a>
+        <a th:href="@{/admin/categorias}">🏷️ Categorías</a>
+        <a th:href="@{/admin/usuarios}" class="activo">👥 Usuarios</a>
+        <a th:href="@{/admin/notificaciones}">📢 Notificaciones</a>
+        <a th:href="@{/inicio}">🏠 Ver tienda</a>
+    </div>
+
+    <div class="admin-content">
+        <h1 class="admin-titulo">Gestión de Usuarios</h1>
+
+        <div th:if="${mensaje}" class="alerta alerta-exito"
+             th:text="${mensaje}"></div>
+
+        <div style="overflow-x:auto;">
+            <table class="tabla-admin">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Cédula</th>
+                    <th>Teléfono</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="usuario : ${usuarios}">
+                    <td th:text="${usuario.id}">1</td>
+                    <td th:text="${usuario.nombre}">Nombre</td>
+                    <td th:text="${usuario.correo}">correo</td>
+                    <td th:text="${usuario.cedula}">cédula</td>
+                    <td th:text="${usuario.telefono}">telefono</td>
+                    <td th:text="${usuario.rol}"
+                        th:style="${usuario.rol.name() == 'ADMIN'} ?
+                                      'color:#C9A84C;' : 'color:#aaa;'">
+                        ROL
+                    </td>
+                    <td>
+                            <span th:text="${usuario.activo ?
+                                           'Activo' : 'Inactivo'}"
+                                  th:style="${usuario.activo} ?
+                                            'color:#43A047;' :
+                                            'color:#E53935;'">
+                            </span>
+                    </td>
+                    <td>
+                        <form th:action="@{/admin/usuarios/estado/{id}
+                                             (id=${usuario.id})}"
+                              method="post" style="display:inline">
+                            <input type="hidden" th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}"/>
+                            <button type="submit"
+                                    th:text="${usuario.activo ?
+                                                 'Desactivar' : 'Activar'}"
+                                    th:style="${usuario.activo} ?
+                                                  'background:transparent;
+                                                   border:1px solid #E53935;
+                                                   color:#E53935; padding:3px 8px;
+                                                   border-radius:4px; cursor:pointer;
+                                                   font-size:0.8rem;' :
+                                                  'background:transparent;
+                                                   border:1px solid #43A047;
+                                                   color:#43A047; padding:3px 8px;
+                                                   border-radius:4px; cursor:pointer;
+                                                   font-size:0.8rem;'">
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>© 2024 <span>Joyeria GIGI 18K</span> — Todos los derechos reservados</p>
+</footer>
+
 </body>
 </html>

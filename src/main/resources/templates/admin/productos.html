@@ -1,10 +1,379 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security4">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8"/>
+    <title>Productos - Admin Joyeria GIGI 18K</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
 </head>
 <body>
-$END$
+
+<div th:replace="~{fragmentos/navbar :: navbar}"></div>
+
+<div class="admin-layout">
+
+    <div class="admin-sidebar">
+        <a th:href="@{/admin}">
+            <i class="fa-solid fa-gauge"></i> Dashboard
+        </a>
+        <a th:href="@{/admin/productos}" class="activo">
+            <i class="fa-solid fa-gem"></i> Productos
+        </a>
+        <a th:href="@{/admin/categorias}">
+            <i class="fa-solid fa-tag"></i> Categorías
+        </a>
+        <a th:href="@{/admin/usuarios}">
+            <i class="fa-solid fa-users"></i> Usuarios
+        </a>
+        <a th:href="@{/admin/notificaciones}">
+            <i class="fa-solid fa-bell"></i> Notificaciones
+        </a>
+        <a th:href="@{/inicio}">
+            <i class="fa-solid fa-store"></i> Ver tienda
+        </a>
+    </div>
+
+    <div class="admin-content">
+        <h1 class="admin-titulo">Gestión de Productos</h1>
+
+        <div th:if="${mensaje}" class="alerta alerta-exito"
+             th:text="${mensaje}"></div>
+        <div th:if="${error}" class="alerta alerta-error"
+             th:text="${error}"></div>
+
+        <!-- FORMULARIO AGREGAR -->
+        <div th:if="${productoEditar == null}"
+             style="background:#1A1A1A; border:1px solid #2A2A2A;
+                    border-radius:8px; padding:1.5rem; margin-bottom:2rem;">
+            <h3 style="color:#C9A84C; margin-bottom:1rem;">
+                <i class="fa-solid fa-plus"></i> Agregar nuevo producto
+            </h3>
+
+            <form th:action="@{/admin/productos/guardar}" method="post"
+                  enctype="multipart/form-data"
+                  style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <input type="hidden" th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}"/>
+
+                <div class="form-grupo">
+                    <label>Nombre</label>
+                    <input type="text" name="nombre"
+                           placeholder="Nombre del producto" required/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Precio</label>
+                    <input type="number" name="precio"
+                           placeholder="0.00" step="0.01" required/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Stock</label>
+                    <input type="number" name="stock"
+                           placeholder="Cantidad disponible" required/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Categoría</label>
+                    <select name="categoria.id">
+                        <option value="">Seleccionar categoría</option>
+                        <option th:each="cat : ${categorias}"
+                                th:value="${cat.id}"
+                                th:text="${cat.nombre}">Categoría</option>
+                    </select>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Subtipo</label>
+                    <select name="subtipo">
+                        <option value="">Sin subtipo</option>
+                        <optgroup label="Cadenas">
+                            <option value="Cadenas 40cm">Cadenas 40cm</option>
+                            <option value="Cadenas 45cm">Cadenas 45cm</option>
+                            <option value="Cadenas 50cm">Cadenas 50cm</option>
+                            <option value="Cadenas 60cm">Cadenas 60cm</option>
+                            <option value="Camandulas y Rosarios">Camándulas y Rosarios</option>
+                        </optgroup>
+                        <optgroup label="Anillos">
+                            <option value="Anillos Matrimonio">Anillos Matrimonio</option>
+                            <option value="Anillos 15s">Anillos 15s</option>
+                            <option value="Anillos Hombre">Anillos Hombre</option>
+                            <option value="Anillos Mujer">Anillos Mujer</option>
+                            <option value="Solitario">Solitario</option>
+                        </optgroup>
+                        <optgroup label="Aretes">
+                            <option value="Candongas">Candongas</option>
+                            <option value="Topos">Topos</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Tipo de oro</label>
+                    <input type="text" name="tipoOro"
+                           placeholder="Ej: 18K, 14K"/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Peso (gramos)</label>
+                    <input type="number" name="peso"
+                           placeholder="0.0" step="0.1"/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Tamaño</label>
+                    <input type="text" name="tamano"
+                           placeholder="Ej: Talla 7, 18cm"/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Imagen</label>
+                    <input type="file" name="imagen"
+                           accept="image/*"
+                           style="color:white;"/>
+                </div>
+
+                <div class="form-grupo" style="grid-column:1/-1;">
+                    <label>Descripción</label>
+                    <textarea name="descripcion" rows="3"
+                              placeholder="Descripción del producto"
+                              style="resize:none;"></textarea>
+                </div>
+
+                <div style="grid-column:1/-1;">
+                    <button type="submit" class="btn-dorado">
+                        <i class="fa-solid fa-plus"></i> Guardar producto
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- FORMULARIO EDITAR -->
+        <div th:if="${productoEditar != null}"
+             style="background:#1A1A1A; border:1px solid #C9A84C;
+                    border-radius:8px; padding:1.5rem; margin-bottom:2rem;">
+            <h3 style="color:#C9A84C; margin-bottom:1rem;">
+                <i class="fa-solid fa-pen"></i> Editando:
+                <span th:text="${productoEditar.nombre}"></span>
+            </h3>
+
+            <form th:action="@{/admin/productos/actualizar}" method="post"
+                  enctype="multipart/form-data"
+                  style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <input type="hidden" th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}"/>
+                <input type="hidden" name="id"
+                       th:value="${productoEditar.id}"/>
+
+                <div class="form-grupo">
+                    <label>Nombre</label>
+                    <input type="text" name="nombre"
+                           th:value="${productoEditar.nombre}" required/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Precio</label>
+                    <input type="number" name="precio"
+                           th:value="${productoEditar.precio}"
+                           step="0.01" required/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Stock</label>
+                    <input type="number" name="stock"
+                           th:value="${productoEditar.stock}" required/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Categoría</label>
+                    <select name="categoria.id">
+                        <option value="">Seleccionar categoría</option>
+                        <option th:each="cat : ${categorias}"
+                                th:value="${cat.id}"
+                                th:text="${cat.nombre}"
+                                th:selected="${productoEditar.categoria != null
+                                             and productoEditar.categoria.id == cat.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Subtipo</label>
+                    <select name="subtipo">
+                        <option value="">Sin subtipo</option>
+                        <optgroup label="Cadenas">
+                            <option value="Cadenas 40cm"
+                                    th:selected="${productoEditar.subtipo == 'Cadenas 40cm'}">Cadenas 40cm</option>
+                            <option value="Cadenas 45cm"
+                                    th:selected="${productoEditar.subtipo == 'Cadenas 45cm'}">Cadenas 45cm</option>
+                            <option value="Cadenas 50cm"
+                                    th:selected="${productoEditar.subtipo == 'Cadenas 50cm'}">Cadenas 50cm</option>
+                            <option value="Cadenas 60cm"
+                                    th:selected="${productoEditar.subtipo == 'Cadenas 60cm'}">Cadenas 60cm</option>
+                            <option value="Camandulas y Rosarios"
+                                    th:selected="${productoEditar.subtipo == 'Camandulas y Rosarios'}">Camándulas y Rosarios</option>
+                        </optgroup>
+                        <optgroup label="Anillos">
+                            <option value="Anillos Matrimonio"
+                                    th:selected="${productoEditar.subtipo == 'Anillos Matrimonio'}">Anillos Matrimonio</option>
+                            <option value="Anillos 15s"
+                                    th:selected="${productoEditar.subtipo == 'Anillos 15s'}">Anillos 15s</option>
+                            <option value="Anillos Hombre"
+                                    th:selected="${productoEditar.subtipo == 'Anillos Hombre'}">Anillos Hombre</option>
+                            <option value="Anillos Mujer"
+                                    th:selected="${productoEditar.subtipo == 'Anillos Mujer'}">Anillos Mujer</option>
+                            <option value="Solitario"
+                                    th:selected="${productoEditar.subtipo == 'Solitario'}">Solitario</option>
+                        </optgroup>
+                        <optgroup label="Aretes">
+                            <option value="Candongas"
+                                    th:selected="${productoEditar.subtipo == 'Candongas'}">Candongas</option>
+                            <option value="Topos"
+                                    th:selected="${productoEditar.subtipo == 'Topos'}">Topos</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Tipo de oro</label>
+                    <input type="text" name="tipoOro"
+                           th:value="${productoEditar.tipoOro}"
+                           placeholder="Ej: 18K, 14K"/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Peso (gramos)</label>
+                    <input type="number" name="peso"
+                           th:value="${productoEditar.peso}"
+                           step="0.1"/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Tamaño</label>
+                    <input type="text" name="tamano"
+                           th:value="${productoEditar.tamano}"
+                           placeholder="Ej: Talla 7, 18cm"/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Nueva imagen (opcional)</label>
+                    <input type="file" name="imagen"
+                           accept="image/*"
+                           style="color:white;"/>
+                    <small style="color:#555;">
+                        Si no subes imagen se mantiene la actual
+                    </small>
+                </div>
+
+                <div class="form-grupo" style="grid-column:1/-1;">
+                    <label>Descripción</label>
+                    <textarea name="descripcion" rows="3"
+                              th:text="${productoEditar.descripcion}"
+                              style="resize:none;"></textarea>
+                </div>
+
+                <div style="grid-column:1/-1; display:flex; gap:1rem;">
+                    <button type="submit" class="btn-dorado">
+                        <i class="fa-solid fa-floppy-disk"></i> Guardar cambios
+                    </button>
+                    <a th:href="@{/admin/productos}" class="btn-outline">
+                        <i class="fa-solid fa-xmark"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- TABLA DE PRODUCTOS -->
+        <div style="overflow-x:auto;">
+            <table class="tabla-admin">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Imagen</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Subtipo</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="producto : ${productos}">
+                    <td th:text="${producto.id}">1</td>
+                    <td>
+                        <img th:src="${producto.imagenUrl != null ?
+                                         producto.imagenUrl :
+                                         '/images/default.jpg'}"
+                             style="width:50px; height:50px;
+                                        object-fit:cover; border-radius:4px;"/>
+                    </td>
+                    <td th:text="${producto.nombre}">Nombre</td>
+                    <td th:text="${producto.categoria != null ?
+                                      producto.categoria.nombre : '-'}">Cat</td>
+                    <td th:text="${producto.subtipo != null ?
+                                      producto.subtipo : '-'}">Subtipo</td>
+                    <td th:text="'$' + ${#numbers.formatDecimal(
+                                     producto.precio, 1, 'COMMA', 0, 'POINT')}">
+                        $0
+                    </td>
+                    <td th:text="${producto.stock}"
+                        th:style="${producto.stock <= 5} ?
+                                      'color:#E53935; font-weight:bold;' : ''">
+                        0
+                    </td>
+                    <td>
+                            <span th:text="${producto.activo ? 'Activo' : 'Inactivo'}"
+                                  th:style="${producto.activo} ?
+                                            'color:#43A047;' : 'color:#E53935;'">
+                            </span>
+                    </td>
+                    <td style="display:flex; gap:0.5rem; align-items:center;">
+                        <a th:href="@{/admin/productos/editar/{id}(id=${producto.id})}"
+                           style="color:#C9A84C; font-size:1rem;">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                        <form th:action="@{/admin/productos/eliminar/{id}
+                                             (id=${producto.id})}"
+                              method="post" style="display:inline">
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}"/>
+                            <button type="submit"
+                                    style="background:transparent; border:none;
+                                               cursor:pointer; color:#E53935;">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>© 2024 <span>Joyeria GIGI 18K</span> — Todos los derechos reservados</p>
+</footer>
+
+<script>
+    function toggleMenu() {
+        const dropdown = document.getElementById('perfilDropdown');
+        dropdown.classList.toggle('activo');
+    }
+
+    document.addEventListener('click', function(e) {
+        const menu = document.querySelector('.perfil-menu');
+        if (menu && !menu.contains(e.target)) {
+            const dropdown = document.getElementById('perfilDropdown');
+            if (dropdown) dropdown.classList.remove('activo');
+        }
+    });
+</script>
+
 </body>
 </html>

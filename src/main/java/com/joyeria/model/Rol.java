@@ -1,4 +1,6 @@
 package com.joyeria.model;
 
-public class Rol {
+public enum Rol {
+    ADMIN,
+    COMPRADOR
 }

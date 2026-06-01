@@ -1,10 +1,89 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <meta charset="UTF-8"/>
+    <title>Notificaciones - Joyeria GIGI 18K</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
 </head>
+<script>
+    function toggleMenu() {
+        const dropdown = document.getElementById('perfilDropdown');
+        dropdown.classList.toggle('activo');
+    }
+
+    document.addEventListener('click', function(e) {
+        const menu = document.querySelector('.perfil-menu');
+        if (menu && !menu.contains(e.target)) {
+            const dropdown = document.getElementById('perfilDropdown');
+            if (dropdown) dropdown.classList.remove('activo');
+        }
+    });
+</script>
 <body>
-$END$
+
+<div th:replace="~{fragmentos/navbar :: navbar}"></div>
+
+<div style="max-width:700px; margin:2rem auto; padding:0 1rem;">
+
+    <div style="display:flex; justify-content:space-between;
+                align-items:center; margin-bottom:1.5rem;">
+        <h2 style="font-family:'Playfair Display',serif; color:#C9A84C;">
+            🔔 Notificaciones
+        </h2>
+        <form th:action="@{/notificaciones/leer-todas}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}"/>
+            <button type="submit" class="btn-outline"
+                    style="font-size:0.85rem; padding:0.4rem 1rem;">
+                Marcar todas como leídas
+            </button>
+        </form>
+    </div>
+
+    <!-- Sin notificaciones -->
+    <div th:if="${#lists.isEmpty(notificaciones)}"
+         style="text-align:center; padding:4rem; color:#555;">
+        <p style="font-size:3rem;">🔔</p>
+        <p style="font-size:1.1rem;">No tienes notificaciones</p>
+    </div>
+
+    <!-- Lista -->
+    <div th:each="notif : ${notificaciones}"
+         th:classappend="${!notif.leida} ? ' no-leida'"
+         class="notif-item">
+
+        <div class="notif-tipo"
+             th:text="${notif.tipo == 'PUBLICIDAD' ? '📢' : (notif.tipo == 'STOCK' ? '⚠️' : '🔔')}">
+        </div>
+
+        <div style="flex:1;">
+            <p class="notif-titulo" th:text="${notif.titulo}">Título</p>
+            <p class="notif-mensaje" th:text="${notif.mensaje}">Mensaje</p>
+            <p class="notif-fecha"
+               th:text="${notif.fechaCreacion != null ? notif.fechaCreacion.toString().substring(0,16).replace('T',' ') : 'Sin fecha'}">Fecha</p>
+        </div>
+
+        <div th:if="${!notif.leida}">
+            <form th:action="@{/notificaciones/leer/{id}(id=${notif.id})}"
+                  method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}"/>
+                <button type="submit"
+                        style="background:transparent; border:none;
+                               cursor:pointer; color:#C9A84C;
+                               font-size:0.8rem;">
+                    ✓ Leída
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>© 2024 <span>Joyeria GIGI 18K</span> — Todos los derechos reservados</p>
+</footer>
+
 </body>
 </html>

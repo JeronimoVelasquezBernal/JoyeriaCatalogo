@@ -54,7 +54,7 @@
                 <span style="color:#C9A84C; font-weight:bold;"
                       th:text="'Pedido #' + ${pedido.id}">Pedido #0</span>
                 <span style="color:#555; font-size:0.85rem; margin-left:1rem;"
-                      th:text="${pedido.fechaPedido != null ? #temporals.format(pedido.fechaPedido, 'dd/MM/yyyy HH:mm') : 'Sin fecha'}">Fecha</span>
+                      th:text="${pedido.fechaPedido != null ? pedido.fechaPedido.toString().substring(0,16).replace('T',' ') : 'Sin fecha'}">Fecha</span>
             </div>
             <span th:text="${pedido.estado}"
                   th:style="${pedido.estado == 'PENDIENTE' ?

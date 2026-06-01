@@ -1,10 +1,75 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8"/>
+    <title>Registro - Joyeria GIGI 18K</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
 </head>
 <body>
-$END$
+
+<div class="form-container" style="max-width:550px;">
+    <div style="text-align:center; margin-bottom:1.5rem;">
+        <span style="font-size:2.5rem;">💎</span>
+        <h1 class="form-titulo">Crear Cuenta</h1>
+    </div>
+
+    <div th:if="${errorCorreo}" class="alerta alerta-error" th:text="${errorCorreo}"></div>
+    <div th:if="${errorCedula}" class="alerta alerta-error" th:text="${errorCedula}"></div>
+
+    <form th:action="@{/auth/registro}" method="post" th:object="${usuario}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <div class="form-grupo">
+            <label>Nombre completo</label>
+            <input type="text" th:field="*{nombre}"
+                   placeholder="Tu nombre completo" required/>
+            <span class="error-text" th:if="${#fields.hasErrors('nombre')}"
+                  th:errors="*{nombre}"></span>
+        </div>
+
+        <div class="form-grupo">
+            <label>Cédula</label>
+            <input type="text" th:field="*{cedula}"
+                   placeholder="Número de cédula" required/>
+            <span class="error-text" th:if="${#fields.hasErrors('cedula')}"
+                  th:errors="*{cedula}"></span>
+        </div>
+
+        <div class="form-grupo">
+            <label>Correo electrónico</label>
+            <input type="email" th:field="*{correo}"
+                   placeholder="tu@correo.com" required/>
+            <span class="error-text" th:if="${#fields.hasErrors('correo')}"
+                  th:errors="*{correo}"></span>
+        </div>
+
+        <div class="form-grupo">
+            <label>Teléfono</label>
+            <input type="text" th:field="*{telefono}"
+                   placeholder="Número de teléfono" required/>
+            <span class="error-text" th:if="${#fields.hasErrors('telefono')}"
+                  th:errors="*{telefono}"></span>
+        </div>
+
+        <div class="form-grupo">
+            <label>Contraseña</label>
+            <input type="password" th:field="*{password}"
+                   placeholder="Mínimo 6 caracteres" required/>
+            <span class="error-text" th:if="${#fields.hasErrors('password')}"
+                  th:errors="*{password}"></span>
+        </div>
+
+        <button type="submit" class="btn-dorado" style="width:100%; margin-top:0.5rem;">
+            Crear Cuenta
+        </button>
+    </form>
+
+    <p style="text-align:center; margin-top:1.5rem; font-size:0.9rem; color:#555;">
+        ¿Ya tienes cuenta?
+        <a th:href="@{/auth/login}" style="color:#C9A84C;">Inicia sesión aquí</a>
+    </p>
+</div>
+
 </body>
 </html>

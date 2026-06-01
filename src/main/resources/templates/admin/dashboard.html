@@ -1,10 +1,99 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <meta charset="UTF-8"/>
+    <title>Dashboard - Admin Joyeria GIGI 18K</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
 </head>
+<script>
+    function toggleMenu() {
+        const dropdown = document.getElementById('perfilDropdown');
+        dropdown.classList.toggle('activo');
+    }
+
+    document.addEventListener('click', function(e) {
+        const menu = document.querySelector('.perfil-menu');
+        if (menu && !menu.contains(e.target)) {
+            const dropdown = document.getElementById('perfilDropdown');
+            if (dropdown) dropdown.classList.remove('activo');
+        }
+    });
+</script>
+<script>
+    function toggleMenu() {
+        const dropdown = document.getElementById('perfilDropdown');
+        dropdown.classList.toggle('activo');
+    }
+
+    document.addEventListener('click', function(e) {
+        const menu = document.querySelector('.perfil-menu');
+        if (menu && !menu.contains(e.target)) {
+            const dropdown = document.getElementById('perfilDropdown');
+            if (dropdown) dropdown.classList.remove('activo');
+        }
+    });
+</script>
 <body>
-$END$
+
+<div th:replace="~{fragmentos/navbar :: navbar}"></div>
+
+<div class="admin-layout">
+
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+        <a th:href="@{/admin}" class="activo">📊 Dashboard</a>
+        <a th:href="@{/admin/productos}">💎 Productos</a>
+        <a th:href="@{/admin/categorias}">🏷️ Categorías</a>
+        <a th:href="@{/admin/usuarios}">👥 Usuarios</a>
+        <a th:href="@{/admin/notificaciones}">📢 Notificaciones</a>
+        <a th:href="@{/inicio}">🏠 Ver tienda</a>
+    </div>
+
+    <!-- Contenido -->
+    <div class="admin-content">
+        <h1 class="admin-titulo">Dashboard</h1>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <p class="stat-numero" th:text="${totalProductos}">0</p>
+                <p class="stat-label">Productos registrados</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-numero" th:text="${totalUsuarios}">0</p>
+                <p class="stat-label">Usuarios registrados</p>
+            </div>
+            <div class="stat-card"
+                 style="border-color: #E53935;">
+                <p class="stat-numero"
+                   style="color:#E53935;"
+                   th:text="${productosBajoStock}">0</p>
+                <p class="stat-label">Productos con poco stock</p>
+            </div>
+        </div>
+
+        <div style="background:#1A1A1A; border:1px solid #2A2A2A;
+                    border-radius:8px; padding:1.5rem;">
+            <h3 style="color:#C9A84C; margin-bottom:1rem;">Acciones rápidas</h3>
+            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                <a th:href="@{/admin/productos}" class="btn-dorado">
+                    + Agregar producto
+                </a>
+                <a th:href="@{/admin/notificaciones}" class="btn-outline">
+                    📢 Enviar notificación
+                </a>
+                <a th:href="@{/admin/categorias}" class="btn-outline">
+                    + Agregar categoría
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>© 2024 <span>Joyeria GIGI 18K</span> — Todos los derechos reservados</p>
+</footer>
+
 </body>
 </html>

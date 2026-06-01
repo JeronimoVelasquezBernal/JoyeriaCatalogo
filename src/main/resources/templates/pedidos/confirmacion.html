@@ -1,10 +1,103 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <meta charset="UTF-8"/>
+    <title>Pedido Confirmado - Joyeria GIGI 18K</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
 </head>
+<script>
+    function toggleMenu() {
+        const dropdown = document.getElementById('perfilDropdown');
+        dropdown.classList.toggle('activo');
+    }
+
+    document.addEventListener('click', function(e) {
+        const menu = document.querySelector('.perfil-menu');
+        if (menu && !menu.contains(e.target)) {
+            const dropdown = document.getElementById('perfilDropdown');
+            if (dropdown) dropdown.classList.remove('activo');
+        }
+    });
+</script>
 <body>
-$END$
+
+<div th:replace="~{fragmentos/navbar :: navbar}"></div>
+
+<div style="max-width:600px; margin:4rem auto; padding:0 1rem; text-align:center;">
+
+    <div style="background:#1A1A1A; border:1px solid #2A2A2A;
+                border-radius:8px; padding:3rem;">
+
+        <div style="font-size:4rem; margin-bottom:1rem;">✅</div>
+
+        <h1 style="font-family:'Playfair Display',serif;
+                   color:#C9A84C; font-size:2rem; margin-bottom:1rem;">
+            ¡Pedido Confirmado!
+        </h1>
+
+        <p style="color:#aaa; margin-bottom:2rem;">
+            Gracias por tu compra. Tu pedido ha sido recibido
+            y está siendo procesado.
+        </p>
+
+        <div style="background:#0A0A0A; border:1px solid #2A2A2A;
+                    border-radius:8px; padding:1.5rem; margin-bottom:2rem;
+                    text-align:left;">
+            <h3 style="color:#C9A84C; margin-bottom:1rem;
+                       font-size:0.95rem;">Detalles del pedido</h3>
+
+            <div style="display:flex; justify-content:space-between;
+                        padding:0.5rem 0; border-bottom:1px solid #2A2A2A;">
+                <span style="color:#555; font-size:0.9rem;">Número de pedido</span>
+                <span style="color:white; font-weight:bold;"
+                      th:text="'#' + ${pedido.id}">#0</span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between;
+                        padding:0.5rem 0; border-bottom:1px solid #2A2A2A;">
+                <span style="color:#555; font-size:0.9rem;">Estado</span>
+                <span style="color:#43A047; font-weight:bold;"
+                      th:text="${pedido.estado}">PENDIENTE</span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between;
+                        padding:0.5rem 0; border-bottom:1px solid #2A2A2A;">
+                <span style="color:#555; font-size:0.9rem;">Dirección de envío</span>
+                <span style="color:white; font-size:0.9rem;"
+                      th:text="${pedido.direccion} + ', ' + ${pedido.ciudad}">
+                    Dirección
+                </span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between;
+                        padding:0.5rem 0;">
+                <span style="color:#555; font-size:0.9rem;">Total pagado</span>
+                <span style="color:#C9A84C; font-size:1.2rem; font-weight:bold;"
+                      th:text="'$' + ${#numbers.formatDecimal(
+                                pedido.total, 1, 'COMMA', 0, 'POINT')}">$0</span>
+            </div>
+        </div>
+
+        <p style="color:#555; font-size:0.85rem; margin-bottom:2rem;">
+            ¿Tienes alguna pregunta sobre tu pedido? Contáctanos por WhatsApp
+        </p>
+
+        <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+            <a th:href="@{/pedidos/mis-pedidos}" class="btn-outline">
+                Ver mis pedidos
+            </a>
+            <a th:href="@{/productos}" class="btn-dorado">
+                Seguir comprando
+            </a>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>© 2024 <span>Joyeria GIGI 18K</span> — Todos los derechos reservados</p>
+</footer>
+
 </body>
 </html>
