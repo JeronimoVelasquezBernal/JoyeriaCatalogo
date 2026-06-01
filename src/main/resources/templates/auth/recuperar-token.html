@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Código de recuperación - Joyeria GIGI 18K</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<div class="auth-container">
+    <div class="auth-card">
+
+        <div class="auth-logo">
+            <h1>Joyeria GIGI 18K</h1>
+            <p>Tu código de recuperación</p>
+        </div>
+
+        <p style="color:#555; font-size:0.9rem; text-align:center; margin-bottom:1.5rem;">
+            Usa este código para restablecer la contraseña de
+            <strong style="color:#aaa;" th:text="${correo}"></strong>.
+            Válido por <strong style="color:#C9A84C;">1 hora</strong>.
+        </p>
+
+        <div style="background:#0A0A0A; border:2px solid #C9A84C; border-radius:8px;
+                    padding:1.5rem; text-align:center; margin-bottom:1.5rem;">
+            <p style="color:#555; font-size:0.8rem; margin-bottom:0.5rem;">TU CÓDIGO</p>
+            <p style="font-size:2.5rem; font-weight:bold; color:#C9A84C; letter-spacing:0.5rem;"
+               th:text="${token}">XXXXXXXX</p>
+        </div>
+
+        <a th:href="@{/auth/recuperar/nueva-password(token=${token})}"
+           class="btn-dorado" style="width:100%; text-align:center; display:block;">
+            Continuar →
+        </a>
+
+        <div style="text-align:center; margin-top:1.5rem;">
+            <a th:href="@{/auth/login}" style="color:#555; font-size:0.85rem;">
+                ← Volver al inicio de sesión
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
