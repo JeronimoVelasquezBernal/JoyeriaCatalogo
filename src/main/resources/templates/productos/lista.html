@@ -117,6 +117,42 @@
             Ver todos
         </a>
     </div>
+
+    <!-- Paginación -->
+    <div th:if="${totalPaginas > 1}"
+         style="display:flex; justify-content:center; align-items:center;
+                gap:0.5rem; margin-top:2.5rem; flex-wrap:wrap;">
+
+        <!-- Anterior -->
+        <a th:if="${paginaActual > 0}"
+           th:href="@{/productos(pagina=${paginaActual - 1}, buscar=${buscar}, categoriaId=${categoriaId}, subtipo=${subtipo})}"
+           style="padding:0.5rem 1rem; background:#1A1A1A; border:1px solid #2A2A2A;
+                  color:#aaa; border-radius:6px; text-decoration:none;">
+            ‹ Anterior
+        </a>
+
+        <!-- Números de página -->
+        <th:block th:each="i : ${#numbers.sequence(0, totalPaginas - 1)}">
+            <a th:href="@{/productos(pagina=${i}, buscar=${buscar}, categoriaId=${categoriaId}, subtipo=${subtipo})}"
+               th:text="${i + 1}"
+               th:style="${i == paginaActual} ?
+                         'padding:0.5rem 0.9rem; background:#C9A84C; color:#0A0A0A; border-radius:6px; font-weight:bold; text-decoration:none;' :
+                         'padding:0.5rem 0.9rem; background:#1A1A1A; border:1px solid #2A2A2A; color:#aaa; border-radius:6px; text-decoration:none;'">
+            </a>
+        </th:block>
+
+        <!-- Siguiente -->
+        <a th:if="${paginaActual < totalPaginas - 1}"
+           th:href="@{/productos(pagina=${paginaActual + 1}, buscar=${buscar}, categoriaId=${categoriaId}, subtipo=${subtipo})}"
+           style="padding:0.5rem 1rem; background:#1A1A1A; border:1px solid #2A2A2A;
+                  color:#aaa; border-radius:6px; text-decoration:none;">
+            Siguiente ›
+        </a>
+
+        <span style="color:#555; font-size:0.85rem; width:100%; text-align:center; margin-top:0.5rem;"
+              th:text="'Mostrando página ' + (${paginaActual + 1}) + ' de ' + ${totalPaginas} + ' (' + ${totalElementos} + ' productos)'">
+        </span>
+    </div>
 </section>
 
 <footer class="footer">

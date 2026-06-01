@@ -12,7 +12,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
 import java.util.Optional;
 
 @Controller
@@ -31,28 +31,34 @@ public class ProductoController {
     public String listar(@RequestParam(required = false) String buscar,
                          @RequestParam(required = false) Long categoriaId,
                          @RequestParam(required = false) String subtipo,
+                         @RequestParam(defaultValue = "0") int pagina,
                          Model model,
                          @AuthenticationPrincipal UserDetails userDetails) {
 
-        List<Producto> productos;
+        Page<Producto> paginaProductos;
 
         if (buscar != null && !buscar.isEmpty()) {
-            productos = productoService.buscarPorNombre(buscar);
+            paginaProductos = productoService.buscarPorNombrePaginado(buscar, pagina);
         } else if (subtipo != null && !subtipo.isEmpty() && categoriaId != null) {
             Optional<Categoria> cat = categoriaService.buscarPorId(categoriaId);
-            productos = cat.map(c -> productoService.listarPorCategoriaYSubtipo(c, subtipo))
-                    .orElse(productoService.listarActivos());
+            paginaProductos = cat.map(c -> productoService
+                    .listarPorCategoriaYSubtipoPaginado(c, subtipo, pagina))
+                    .orElse(productoService.listarActivosPaginado(pagina));
         } else if (subtipo != null && !subtipo.isEmpty()) {
-            productos = productoService.listarPorSubtipo(subtipo);
+            paginaProductos = productoService.listarPorSubtipoPaginado(subtipo, pagina);
         } else if (categoriaId != null) {
             Optional<Categoria> cat = categoriaService.buscarPorId(categoriaId);
-            productos = cat.map(productoService::listarPorCategoria)
-                    .orElse(productoService.listarActivos());
+            paginaProductos = cat.map(c -> productoService
+                    .listarPorCategoriaPaginado(c, pagina))
+                    .orElse(productoService.listarActivosPaginado(pagina));
         } else {
-            productos = productoService.listarActivos();
+            paginaProductos = productoService.listarActivosPaginado(pagina);
         }
 
-        model.addAttribute("productos", productos);
+        model.addAttribute("productos", paginaProductos.getContent());
+        model.addAttribute("paginaActual", pagina);
+        model.addAttribute("totalPaginas", paginaProductos.getTotalPages());
+        model.addAttribute("totalElementos", paginaProductos.getTotalElements());
         model.addAttribute("categorias", categoriaService.listarTodas());
         model.addAttribute("buscar", buscar);
         model.addAttribute("categoriaId", categoriaId);
