@@ -5,6 +5,7 @@ import com.joyeria.model.Producto;
 import com.joyeria.repository.UsuarioRepository;
 import com.joyeria.service.*;
 import lombok.RequiredArgsConstructor;
+import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -26,11 +27,26 @@ public class AdminController {
     private final UsuarioService usuarioService;
     private final NotificacionService notificacionService;
     private final CarritoService carritoService;
+    private final PedidoService pedidoService;
     private final UsuarioRepository usuarioRepository;
 
+    @ModelAttribute
+    public void agregarDatosNavbar(Model model,
+                                   @AuthenticationPrincipal UserDetails userDetails) {
+        if (userDetails != null) {
+            usuarioRepository.findByCorreo(userDetails.getUsername())
+                    .ifPresent(usuario -> {
+                        model.addAttribute("usuarioNombre", usuario.getNombre());
+                        model.addAttribute("notificacionesNoLeidas",
+                                notificacionService.contarNoLeidas(usuario));
+                        model.addAttribute("cantidadCarrito",
+                                carritoService.contarItems(usuario));
+                    });
+        }
+    }
+
     @GetMapping
-    public String dashboard(Model model,
-                            @AuthenticationPrincipal UserDetails userDetails) {
+    public String dashboard(Model model) {
         model.addAttribute("totalProductos",
                 productoService.listarTodos().size());
         model.addAttribute("totalUsuarios",
@@ -38,38 +54,21 @@ public class AdminController {
         model.addAttribute("productosBajoStock",
                 productoService.listarConPocasUnidades().size());
 
-        if (userDetails != null) {
-            usuarioRepository.findByCorreo(userDetails.getUsername())
-                    .ifPresent(usuario -> {
-                        model.addAttribute("usuarioNombre",
-                                usuario.getNombre());
-                        model.addAttribute("notificacionesNoLeidas",
-                                notificacionService.contarNoLeidas(usuario));
-                        model.addAttribute("cantidadCarrito",
-                                carritoService.contarItems(usuario));
-                    });
-        }
+        List<com.joyeria.model.Pedido> todosPedidos = pedidoService.listarTodos();
+        model.addAttribute("totalPedidos", todosPedidos.size());
+        double ingresoTotal = todosPedidos.stream()
+                .mapToDouble(com.joyeria.model.Pedido::getTotal).sum();
+        model.addAttribute("ingresoTotal", ingresoTotal);
+        model.addAttribute("pedidosRecientes",
+                todosPedidos.stream().limit(5).toList());
         return "admin/dashboard";
     }
 
     @GetMapping("/productos")
-    public String productos(Model model,
-                            @AuthenticationPrincipal UserDetails userDetails) {
+    public String productos(Model model) {
         model.addAttribute("productos", productoService.listarTodos());
         model.addAttribute("categorias", categoriaService.listarTodas());
         model.addAttribute("producto", new Producto());
-
-        if (userDetails != null) {
-            usuarioRepository.findByCorreo(userDetails.getUsername())
-                    .ifPresent(usuario -> {
-                        model.addAttribute("usuarioNombre",
-                                usuario.getNombre());
-                        model.addAttribute("notificacionesNoLeidas",
-                                notificacionService.contarNoLeidas(usuario));
-                        model.addAttribute("cantidadCarrito",
-                                carritoService.contarItems(usuario));
-                    });
-        }
         return "admin/productos";
     }
 
@@ -100,24 +99,12 @@ public class AdminController {
     }
 
     @GetMapping("/productos/editar/{id}")
-    public String editarProducto(@PathVariable Long id, Model model,
-                                 @AuthenticationPrincipal UserDetails userDetails) {
+    public String editarProducto(@PathVariable Long id, Model model) {
         productoService.buscarPorId(id).ifPresent(producto ->
                 model.addAttribute("productoEditar", producto));
         model.addAttribute("productos", productoService.listarTodos());
         model.addAttribute("categorias", categoriaService.listarTodas());
         model.addAttribute("producto", new Producto());
-
-        if (userDetails != null) {
-            usuarioRepository.findByCorreo(userDetails.getUsername())
-                    .ifPresent(usuario -> {
-                        model.addAttribute("usuarioNombre", usuario.getNombre());
-                        model.addAttribute("notificacionesNoLeidas",
-                                notificacionService.contarNoLeidas(usuario));
-                        model.addAttribute("cantidadCarrito",
-                                carritoService.contarItems(usuario));
-                    });
-        }
         return "admin/productos";
     }
 
@@ -161,21 +148,8 @@ public class AdminController {
     }
 
     @GetMapping("/usuarios")
-    public String usuarios(Model model,
-                           @AuthenticationPrincipal UserDetails userDetails) {
+    public String usuarios(Model model) {
         model.addAttribute("usuarios", usuarioService.listarTodos());
-
-        if (userDetails != null) {
-            usuarioRepository.findByCorreo(userDetails.getUsername())
-                    .ifPresent(usuario -> {
-                        model.addAttribute("usuarioNombre",
-                                usuario.getNombre());
-                        model.addAttribute("notificacionesNoLeidas",
-                                notificacionService.contarNoLeidas(usuario));
-                        model.addAttribute("cantidadCarrito",
-                                carritoService.contarItems(usuario));
-                    });
-        }
         return "admin/usuarios";
     }
 
@@ -189,22 +163,9 @@ public class AdminController {
     }
 
     @GetMapping("/notificaciones")
-    public String notificaciones(Model model,
-                                 @AuthenticationPrincipal UserDetails userDetails) {
+    public String notificaciones(Model model) {
         model.addAttribute("titulo", "");
         model.addAttribute("mensaje", "");
-
-        if (userDetails != null) {
-            usuarioRepository.findByCorreo(userDetails.getUsername())
-                    .ifPresent(usuario -> {
-                        model.addAttribute("usuarioNombre",
-                                usuario.getNombre());
-                        model.addAttribute("notificacionesNoLeidas",
-                                notificacionService.contarNoLeidas(usuario));
-                        model.addAttribute("cantidadCarrito",
-                                carritoService.contarItems(usuario));
-                    });
-        }
         return "admin/notificaciones";
     }
 
@@ -219,22 +180,9 @@ public class AdminController {
     }
 
     @GetMapping("/categorias")
-    public String categorias(Model model,
-                             @AuthenticationPrincipal UserDetails userDetails) {
+    public String categorias(Model model) {
         model.addAttribute("categorias", categoriaService.listarTodas());
         model.addAttribute("categoria", new Categoria());
-
-        if (userDetails != null) {
-            usuarioRepository.findByCorreo(userDetails.getUsername())
-                    .ifPresent(usuario -> {
-                        model.addAttribute("usuarioNombre",
-                                usuario.getNombre());
-                        model.addAttribute("notificacionesNoLeidas",
-                                notificacionService.contarNoLeidas(usuario));
-                        model.addAttribute("cantidadCarrito",
-                                carritoService.contarItems(usuario));
-                    });
-        }
         return "admin/categorias";
     }
 

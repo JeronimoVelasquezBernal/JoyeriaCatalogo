@@ -21,20 +21,6 @@
         }
     });
 </script>
-<script>
-    function toggleMenu() {
-        const dropdown = document.getElementById('perfilDropdown');
-        dropdown.classList.toggle('activo');
-    }
-
-    document.addEventListener('click', function(e) {
-        const menu = document.querySelector('.perfil-menu');
-        if (menu && !menu.contains(e.target)) {
-            const dropdown = document.getElementById('perfilDropdown');
-            if (dropdown) dropdown.classList.remove('activo');
-        }
-    });
-</script>
 <body>
 
 <div th:replace="~{fragmentos/navbar :: navbar}"></div>
@@ -55,37 +41,86 @@
     <div class="admin-content">
         <h1 class="admin-titulo">Dashboard</h1>
 
-        <div class="stats-grid">
+        <!-- Métricas -->
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:1rem; margin-bottom:1.5rem;">
             <div class="stat-card">
                 <p class="stat-numero" th:text="${totalProductos}">0</p>
-                <p class="stat-label">Productos registrados</p>
+                <p class="stat-label">Productos</p>
             </div>
             <div class="stat-card">
                 <p class="stat-numero" th:text="${totalUsuarios}">0</p>
-                <p class="stat-label">Usuarios registrados</p>
+                <p class="stat-label">Usuarios</p>
             </div>
-            <div class="stat-card"
-                 style="border-color: #E53935;">
-                <p class="stat-numero"
-                   style="color:#E53935;"
+            <div class="stat-card">
+                <p class="stat-numero" th:text="${totalPedidos}">0</p>
+                <p class="stat-label">Pedidos totales</p>
+            </div>
+            <div class="stat-card" style="border-color:#43A047;">
+                <p class="stat-numero" style="color:#43A047;"
+                   th:text="'$' + ${#numbers.formatDecimal(ingresoTotal, 1, 'COMMA', 0, 'POINT')}">$0</p>
+                <p class="stat-label">Ingresos totales</p>
+            </div>
+            <div class="stat-card" style="border-color:#E53935;">
+                <p class="stat-numero" style="color:#E53935;"
                    th:text="${productosBajoStock}">0</p>
-                <p class="stat-label">Productos con poco stock</p>
+                <p class="stat-label">Bajo stock</p>
             </div>
         </div>
 
+        <!-- Pedidos recientes -->
+        <div style="background:#1A1A1A; border:1px solid #2A2A2A;
+                    border-radius:8px; padding:1.5rem; margin-bottom:1.5rem;">
+            <h3 style="color:#C9A84C; margin-bottom:1rem; font-size:1rem;">
+                📦 Pedidos recientes
+            </h3>
+            <div th:if="${#lists.isEmpty(pedidosRecientes)}"
+                 style="color:#555; text-align:center; padding:1rem;">
+                Aún no hay pedidos
+            </div>
+            <table th:unless="${#lists.isEmpty(pedidosRecientes)}"
+                   style="width:100%; border-collapse:collapse; font-size:0.9rem;">
+                <thead>
+                    <tr style="border-bottom:1px solid #2A2A2A; color:#555;">
+                        <th style="text-align:left; padding:0.5rem;">#</th>
+                        <th style="text-align:left; padding:0.5rem;">Cliente</th>
+                        <th style="text-align:left; padding:0.5rem;">Ciudad</th>
+                        <th style="text-align:right; padding:0.5rem;">Total</th>
+                        <th style="text-align:center; padding:0.5rem;">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${pedidosRecientes}"
+                        style="border-bottom:1px solid #1f1f1f;">
+                        <td style="padding:0.5rem; color:#C9A84C;"
+                            th:text="'#' + ${p.id}"></td>
+                        <td style="padding:0.5rem; color:#aaa;"
+                            th:text="${p.usuario.nombre}"></td>
+                        <td style="padding:0.5rem; color:#aaa;"
+                            th:text="${p.ciudad}"></td>
+                        <td style="padding:0.5rem; color:white; text-align:right;"
+                            th:text="'$' + ${#numbers.formatDecimal(p.total, 1, 'COMMA', 0, 'POINT')}"></td>
+                        <td style="padding:0.5rem; text-align:center;">
+                            <span th:text="${p.estado}"
+                                  th:style="${p.estado == 'PENDIENTE' ?
+                                    'background:rgba(201,168,76,0.15);color:#C9A84C;padding:2px 10px;border-radius:10px;font-size:0.75rem;' :
+                                    (p.estado == 'ENTREGADO' ?
+                                    'background:rgba(67,160,71,0.15);color:#43A047;padding:2px 10px;border-radius:10px;font-size:0.75rem;' :
+                                    'background:rgba(85,85,85,0.15);color:#aaa;padding:2px 10px;border-radius:10px;font-size:0.75rem;')}">
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Acciones rápidas -->
         <div style="background:#1A1A1A; border:1px solid #2A2A2A;
                     border-radius:8px; padding:1.5rem;">
-            <h3 style="color:#C9A84C; margin-bottom:1rem;">Acciones rápidas</h3>
+            <h3 style="color:#C9A84C; margin-bottom:1rem; font-size:1rem;">⚡ Acciones rápidas</h3>
             <div style="display:flex; gap:1rem; flex-wrap:wrap;">
-                <a th:href="@{/admin/productos}" class="btn-dorado">
-                    + Agregar producto
-                </a>
-                <a th:href="@{/admin/notificaciones}" class="btn-outline">
-                    📢 Enviar notificación
-                </a>
-                <a th:href="@{/admin/categorias}" class="btn-outline">
-                    + Agregar categoría
-                </a>
+                <a th:href="@{/admin/productos}" class="btn-dorado">+ Agregar producto</a>
+                <a th:href="@{/admin/notificaciones}" class="btn-outline">📢 Enviar notificación</a>
+                <a th:href="@{/admin/categorias}" class="btn-outline">+ Agregar categoría</a>
             </div>
         </div>
     </div>
