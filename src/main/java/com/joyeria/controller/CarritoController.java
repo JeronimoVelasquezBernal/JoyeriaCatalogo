@@ -56,16 +56,35 @@ public class CarritoController {
                           @AuthenticationPrincipal UserDetails userDetails,
                           RedirectAttributes redirectAttributes) {
         Usuario usuario = getUsuario(userDetails);
-        productoService.buscarPorId(productoId).ifPresent(producto ->
-                carritoService.agregarProducto(usuario, producto, cantidad));
-        redirectAttributes.addFlashAttribute("mensaje", "Producto agregado al carrito");
+        productoService.buscarPorId(productoId).ifPresent(producto -> {
+            int enCarrito = carritoService.cantidadEnCarrito(usuario, producto);
+            int disponible = producto.getStock() - enCarrito;
+            if (cantidad > disponible) {
+                redirectAttributes.addFlashAttribute("error",
+                        "Solo hay " + disponible + " unidad(es) disponible(s) de \"" +
+                        producto.getNombre() + "\"");
+            } else {
+                carritoService.agregarProducto(usuario, producto, cantidad);
+                redirectAttributes.addFlashAttribute("mensaje",
+                        "Producto agregado al carrito");
+            }
+        });
         return "redirect:/productos";
     }
 
     @PostMapping("/actualizar/{itemId}")
     public String actualizar(@PathVariable Long itemId,
-                             @RequestParam int cantidad) {
-        carritoService.actualizarCantidad(itemId, cantidad);
+                             @RequestParam int cantidad,
+                             RedirectAttributes redirectAttributes) {
+        carritoService.buscarItem(itemId).ifPresent(item -> {
+            if (cantidad > item.getProducto().getStock()) {
+                redirectAttributes.addFlashAttribute("error",
+                        "Stock insuficiente. Máximo disponible: " +
+                        item.getProducto().getStock());
+            } else {
+                carritoService.actualizarCantidad(itemId, cantidad);
+            }
+        });
         return "redirect:/carrito";
     }
 

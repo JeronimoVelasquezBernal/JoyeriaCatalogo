@@ -4,6 +4,7 @@ import com.joyeria.model.CarritoItem;
 import com.joyeria.model.Producto;
 import com.joyeria.model.Usuario;
 import com.joyeria.repository.CarritoItemRepository;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -65,5 +66,15 @@ public class CarritoService {
 
     public int contarItems(Usuario usuario) {
         return carritoItemRepository.countByUsuario(usuario);
+    }
+
+    public int cantidadEnCarrito(Usuario usuario, Producto producto) {
+        return carritoItemRepository.findByUsuarioAndProducto(usuario, producto)
+                .map(CarritoItem::getCantidad)
+                .orElse(0);
+    }
+
+    public Optional<CarritoItem> buscarItem(Long itemId) {
+        return carritoItemRepository.findById(itemId);
     }
 }
