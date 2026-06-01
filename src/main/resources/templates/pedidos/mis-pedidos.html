@@ -57,11 +57,13 @@
                       th:text="${pedido.fechaPedido != null ? pedido.fechaPedido.toString().substring(0,16).replace('T',' ') : 'Sin fecha'}">Fecha</span>
             </div>
             <span th:text="${pedido.estado}"
-                  th:style="${pedido.estado == 'PENDIENTE' ?
-                            'background:rgba(201,168,76,0.15);color:#C9A84C;padding:3px 12px;border-radius:12px;font-size:0.8rem;' :
-                            (pedido.estado == 'ENTREGADO' ?
+                  th:style="${pedido.estado == 'ENTREGADO' ?
                             'background:rgba(67,160,71,0.15);color:#43A047;padding:3px 12px;border-radius:12px;font-size:0.8rem;' :
-                            'background:rgba(85,85,85,0.15);color:#aaa;padding:3px 12px;border-radius:12px;font-size:0.8rem;')}">
+                            (pedido.estado == 'CANCELADO' ?
+                            'background:rgba(229,57,53,0.15);color:#E53935;padding:3px 12px;border-radius:12px;font-size:0.8rem;' :
+                            (pedido.estado == 'ENVIADO' or pedido.estado == 'EN_PROCESO' ?
+                            'background:rgba(33,150,243,0.15);color:#64B5F6;padding:3px 12px;border-radius:12px;font-size:0.8rem;' :
+                            'background:rgba(201,168,76,0.15);color:#C9A84C;padding:3px 12px;border-radius:12px;font-size:0.8rem;'))}">
                 PENDIENTE
             </span>
         </div>
