@@ -179,6 +179,22 @@ public class AdminController {
         return "redirect:/admin/notificaciones";
     }
 
+    @GetMapping("/pedidos")
+    public String pedidos(Model model) {
+        model.addAttribute("pedidos", pedidoService.listarTodos());
+        return "admin/pedidos";
+    }
+
+    @PostMapping("/pedidos/estado/{id}")
+    public String cambiarEstadoPedido(@PathVariable Long id,
+                                      @RequestParam String estado,
+                                      RedirectAttributes redirectAttributes) {
+        pedidoService.actualizarEstado(id, estado);
+        redirectAttributes.addFlashAttribute("mensaje",
+                "Estado del pedido #" + id + " actualizado a " + estado);
+        return "redirect:/admin/pedidos";
+    }
+
     @GetMapping("/categorias")
     public String categorias(Model model) {
         model.addAttribute("categorias", categoriaService.listarTodas());

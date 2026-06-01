@@ -33,6 +33,7 @@
         <a th:href="@{/admin/productos}">💎 Productos</a>
         <a th:href="@{/admin/categorias}">🏷️ Categorías</a>
         <a th:href="@{/admin/usuarios}">👥 Usuarios</a>
+        <a th:href="@{/admin/pedidos}">📦 Pedidos</a>
         <a th:href="@{/admin/notificaciones}">📢 Notificaciones</a>
         <a th:href="@{/inicio}">🏠 Ver tienda</a>
     </div>
@@ -56,7 +57,7 @@
                 <p class="stat-label">Pedidos totales</p>
             </div>
             <div class="stat-card" style="border-color:#43A047;">
-                <p class="stat-numero" style="color:#43A047;"
+                <p class="stat-numero" style="color:#43A047; font-size:1.4rem; word-break:break-all;"
                    th:text="'$' + ${#numbers.formatDecimal(ingresoTotal, 1, 'COMMA', 0, 'POINT')}">$0</p>
                 <p class="stat-label">Ingresos totales</p>
             </div>

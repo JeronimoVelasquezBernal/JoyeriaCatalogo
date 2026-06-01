@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <meta charset="UTF-8"/>
+    <title>Pedidos - Admin Joyeria GIGI 18K</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+</head>
+<script>
+    function toggleMenu() {
+        const dropdown = document.getElementById('perfilDropdown');
+        dropdown.classList.toggle('activo');
+    }
+    document.addEventListener('click', function(e) {
+        const menu = document.querySelector('.perfil-menu');
+        if (menu && !menu.contains(e.target)) {
+            const dropdown = document.getElementById('perfilDropdown');
+            if (dropdown) dropdown.classList.remove('activo');
+        }
+    });
+</script>
+<body>
+
+<div th:replace="~{fragmentos/navbar :: navbar}"></div>
+
+<div class="admin-layout">
+
+    <div class="admin-sidebar">
+        <a th:href="@{/admin}">📊 Dashboard</a>
+        <a th:href="@{/admin/productos}">💎 Productos</a>
+        <a th:href="@{/admin/categorias}">🏷️ Categorías</a>
+        <a th:href="@{/admin/usuarios}">👥 Usuarios</a>
+        <a th:href="@{/admin/pedidos}" class="activo">📦 Pedidos</a>
+        <a th:href="@{/admin/notificaciones}">📢 Notificaciones</a>
+        <a th:href="@{/inicio}">🏠 Ver tienda</a>
+    </div>
+
+    <div class="admin-content">
+        <h1 class="admin-titulo">Gestión de Pedidos</h1>
+
+        <div th:if="${mensaje}" class="alerta alerta-exito" th:text="${mensaje}"></div>
+
+        <!-- Buscador -->
+        <div style="margin-bottom:1rem;">
+            <input type="text" id="buscadorPedidos" oninput="filtrarPedidos()"
+                   placeholder="🔍 Buscar por cliente, ciudad o estado..."
+                   style="width:100%; background:#1A1A1A; border:1px solid #2A2A2A;
+                          color:white; padding:0.6rem 1rem; border-radius:6px;
+                          font-size:0.9rem; box-sizing:border-box;"/>
+        </div>
+
+        <div th:if="${#lists.isEmpty(pedidos)}"
+             style="text-align:center; padding:3rem; color:#555;">
+            <p style="font-size:3rem;">📦</p>
+            <p>Aún no hay pedidos registrados</p>
+        </div>
+
+        <div style="overflow-x:auto;" th:unless="${#lists.isEmpty(pedidos)}">
+            <table class="tabla-admin">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Cliente</th>
+                    <th>Ciudad</th>
+                    <th>Productos</th>
+                    <th>Total</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Cambiar estado</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="pedido : ${pedidos}">
+                    <td style="color:#C9A84C; font-weight:bold;"
+                        th:text="'#' + ${pedido.id}"></td>
+                    <td th:text="${pedido.usuario.nombre}"></td>
+                    <td th:text="${pedido.ciudad}"></td>
+                    <td style="font-size:0.8rem; color:#aaa; max-width:200px;">
+                        <span th:each="item, stat : ${pedido.items}"
+                              th:text="${item.producto.nombre} + ' x' + ${item.cantidad} + (${stat.last} ? '' : ', ')">
+                        </span>
+                    </td>
+                    <td style="color:white; font-weight:bold;"
+                        th:text="'$' + ${#numbers.formatDecimal(pedido.total, 1, 'COMMA', 0, 'POINT')}"></td>
+                    <td style="color:#555; font-size:0.85rem;"
+                        th:text="${pedido.fechaPedido != null ? pedido.fechaPedido.toString().substring(0,10) : '-'}"></td>
+                    <td>
+                        <span th:text="${pedido.estado}"
+                              th:style="${pedido.estado == 'PENDIENTE' ?
+                                'background:rgba(201,168,76,0.15);color:#C9A84C;padding:3px 10px;border-radius:10px;font-size:0.8rem;' :
+                                (pedido.estado == 'ENTREGADO' ?
+                                'background:rgba(67,160,71,0.15);color:#43A047;padding:3px 10px;border-radius:10px;font-size:0.8rem;' :
+                                (pedido.estado == 'CANCELADO' ?
+                                'background:rgba(229,57,53,0.15);color:#E53935;padding:3px 10px;border-radius:10px;font-size:0.8rem;' :
+                                'background:rgba(85,85,85,0.15);color:#aaa;padding:3px 10px;border-radius:10px;font-size:0.8rem;')))">
+                        </span>
+                    </td>
+                    <td>
+                        <form th:action="@{/admin/pedidos/estado/{id}(id=${pedido.id})}"
+                              method="post" style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                            <input type="hidden" th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}"/>
+                            <select name="estado"
+                                    style="background:#0A0A0A; border:1px solid #2A2A2A;
+                                           color:white; padding:4px 8px; border-radius:4px;
+                                           font-size:0.8rem;">
+                                <option value="PENDIENTE"
+                                        th:selected="${pedido.estado == 'PENDIENTE'}">Pendiente</option>
+                                <option value="EN_PROCESO"
+                                        th:selected="${pedido.estado == 'EN_PROCESO'}">En proceso</option>
+                                <option value="ENVIADO"
+                                        th:selected="${pedido.estado == 'ENVIADO'}">Enviado</option>
+                                <option value="ENTREGADO"
+                                        th:selected="${pedido.estado == 'ENTREGADO'}">Entregado</option>
+                                <option value="CANCELADO"
+                                        th:selected="${pedido.estado == 'CANCELADO'}">Cancelado</option>
+                            </select>
+                            <button type="submit"
+                                    style="background:#C9A84C; border:none; color:#0A0A0A;
+                                           padding:4px 10px; border-radius:4px;
+                                           cursor:pointer; font-size:0.8rem; font-weight:bold;">
+                                ✓
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>© 2024 <span>Joyeria GIGI 18K</span> — Todos los derechos reservados</p>
+</footer>
+
+<script>
+    function filtrarPedidos() {
+        const texto = document.getElementById('buscadorPedidos').value.toLowerCase();
+        const filas = document.querySelectorAll('.tabla-admin tbody tr');
+        filas.forEach(fila => {
+            fila.style.display = fila.textContent.toLowerCase().includes(texto) ? '' : 'none';
+        });
+    }
+</script>
+
+</body>
+</html>
