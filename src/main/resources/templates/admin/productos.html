@@ -285,6 +285,16 @@
             </form>
         </div>
 
+        <!-- BUSCADOR -->
+        <div style="margin-bottom:1rem;">
+            <input type="text" id="buscadorProductos"
+                   oninput="filtrarProductos()"
+                   placeholder="🔍 Buscar por nombre, categoría o subtipo..."
+                   style="width:100%; background:#1A1A1A; border:1px solid #2A2A2A;
+                          color:white; padding:0.6rem 1rem; border-radius:6px;
+                          font-size:0.9rem; box-sizing:border-box;"/>
+        </div>
+
         <!-- TABLA DE PRODUCTOS -->
         <div style="overflow-x:auto;">
             <table class="tabla-admin">
@@ -373,6 +383,15 @@
             if (dropdown) dropdown.classList.remove('activo');
         }
     });
+
+    function filtrarProductos() {
+        const texto = document.getElementById('buscadorProductos').value.toLowerCase();
+        const filas = document.querySelectorAll('.tabla-admin tbody tr');
+        filas.forEach(fila => {
+            const contenido = fila.textContent.toLowerCase();
+            fila.style.display = contenido.includes(texto) ? '' : 'none';
+        });
+    }
 </script>
 
 </body>

@@ -20,20 +20,15 @@
             if (dropdown) dropdown.classList.remove('activo');
         }
     });
-</script>
-<script>
-    function toggleMenu() {
-        const dropdown = document.getElementById('perfilDropdown');
-        dropdown.classList.toggle('activo');
-    }
 
-    document.addEventListener('click', function(e) {
-        const menu = document.querySelector('.perfil-menu');
-        if (menu && !menu.contains(e.target)) {
-            const dropdown = document.getElementById('perfilDropdown');
-            if (dropdown) dropdown.classList.remove('activo');
-        }
-    });
+    function filtrarUsuarios() {
+        const texto = document.getElementById('buscadorUsuarios').value.toLowerCase();
+        const filas = document.querySelectorAll('.tabla-admin tbody tr');
+        filas.forEach(fila => {
+            const contenido = fila.textContent.toLowerCase();
+            fila.style.display = contenido.includes(texto) ? '' : 'none';
+        });
+    }
 </script>
 <body>
 
@@ -55,6 +50,16 @@
 
         <div th:if="${mensaje}" class="alerta alerta-exito"
              th:text="${mensaje}"></div>
+
+        <!-- BUSCADOR -->
+        <div style="margin-bottom:1rem;">
+            <input type="text" id="buscadorUsuarios"
+                   oninput="filtrarUsuarios()"
+                   placeholder="🔍 Buscar por nombre, correo o cédula..."
+                   style="width:100%; background:#1A1A1A; border:1px solid #2A2A2A;
+                          color:white; padding:0.6rem 1rem; border-radius:6px;
+                          font-size:0.9rem; box-sizing:border-box;"/>
+        </div>
 
         <div style="overflow-x:auto;">
             <table class="tabla-admin">
