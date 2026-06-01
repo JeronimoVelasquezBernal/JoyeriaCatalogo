@@ -45,9 +45,14 @@ public class NotificacionService {
     }
 
     public void crearNotificacionStockBajo(Usuario usuario, Producto producto) {
+        String titulo = "¡Pocas unidades!";
+        // Evitar duplicados: no crear si ya existe una notificación no leída igual
+        if (notificacionRepository.existsByUsuarioAndTituloAndLeidaFalse(usuario, titulo)) {
+            return;
+        }
         Notificacion notificacion = Notificacion.builder()
                 .usuario(usuario)
-                .titulo("¡Pocas unidades!")
+                .titulo(titulo)
                 .mensaje("El producto \"" + producto.getNombre() +
                         "\" que tienes en tu carrito tiene pocas unidades disponibles.")
                 .tipo("STOCK")
@@ -72,6 +77,15 @@ public class NotificacionService {
         notificacionRepository.findById(id).ifPresent(n -> {
             n.setLeida(true);
             notificacionRepository.save(n);
+        });
+    }
+
+    public void marcarComoLeidaSiPertenece(Long id, Usuario usuario) {
+        notificacionRepository.findById(id).ifPresent(n -> {
+            if (n.getUsuario().getId().equals(usuario.getId())) {
+                n.setLeida(true);
+                notificacionRepository.save(n);
+            }
         });
     }
 

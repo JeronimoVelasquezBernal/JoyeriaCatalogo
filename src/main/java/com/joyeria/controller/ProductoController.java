@@ -71,17 +71,20 @@ public class ProductoController {
     @GetMapping("/{id}")
     public String detalle(@PathVariable Long id, Model model,
                           @AuthenticationPrincipal UserDetails userDetails) {
-        productoService.buscarPorId(id).ifPresent(producto -> {
-            model.addAttribute("producto", producto);
-            model.addAttribute("pocasUnidades",
-                    productoService.tienePocasUnidades(producto));
+        Producto producto = productoService.buscarPorId(id).orElse(null);
+        if (producto == null || !producto.isActivo()) {
+            return "redirect:/productos";
+        }
 
-            if (userDetails != null) {
-                usuarioRepository.findByCorreo(userDetails.getUsername())
-                        .ifPresent(usuario -> model.addAttribute("esFavorito",
-                                favoritoService.esFavorito(usuario, producto)));
-            }
-        });
+        model.addAttribute("producto", producto);
+        model.addAttribute("pocasUnidades",
+                productoService.tienePocasUnidades(producto));
+
+        if (userDetails != null) {
+            usuarioRepository.findByCorreo(userDetails.getUsername())
+                    .ifPresent(usuario -> model.addAttribute("esFavorito",
+                            favoritoService.esFavorito(usuario, producto)));
+        }
 
         agregarDatosUsuario(model, userDetails);
         return "productos/detalle";

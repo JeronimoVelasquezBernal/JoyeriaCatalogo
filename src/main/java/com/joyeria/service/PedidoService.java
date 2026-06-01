@@ -40,18 +40,25 @@ public class PedidoService {
 
         List<PedidoItem> pedidoItems = new ArrayList<>();
         for (CarritoItem ci : items) {
+            Producto producto = ci.getProducto();
+            int nuevoStock = producto.getStock() - ci.getCantidad();
+            if (nuevoStock < 0) {
+                throw new RuntimeException("Stock insuficiente para \"" +
+                        producto.getNombre() + "\". Solo quedan " +
+                        producto.getStock() + " unidades.");
+            }
+
             PedidoItem pi = PedidoItem.builder()
                     .pedido(pedido)
-                    .producto(ci.getProducto())
+                    .producto(producto)
                     .cantidad(ci.getCantidad())
-                    .precioUnitario(ci.getProducto().getPrecio())
-                    .costoUnitario(ci.getProducto().getCosto() != null
-                            ? ci.getProducto().getCosto() : 0.0)
+                    .precioUnitario(producto.getPrecio())
+                    .costoUnitario(producto.getCosto() != null
+                            ? producto.getCosto() : 0.0)
                     .build();
             pedidoItems.add(pi);
 
-            Producto producto = ci.getProducto();
-            producto.setStock(producto.getStock() - ci.getCantidad());
+            producto.setStock(nuevoStock);
             productoService.guardar(producto);
         }
 

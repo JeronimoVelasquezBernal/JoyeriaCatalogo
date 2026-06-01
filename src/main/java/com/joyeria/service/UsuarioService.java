@@ -53,6 +53,9 @@ public class UsuarioService {
         usuario.setNombre(nombre);
         usuario.setTelefono(telefono);
         if (passwordNuevo != null && !passwordNuevo.isBlank()) {
+            if (passwordActual == null || passwordActual.isBlank()) {
+                throw new RuntimeException("Debes ingresar tu contraseña actual para cambiarla");
+            }
             if (!passwordEncoder.matches(passwordActual, usuario.getPassword())) {
                 throw new RuntimeException("La contraseña actual es incorrecta");
             }

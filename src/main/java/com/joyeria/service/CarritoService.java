@@ -4,7 +4,6 @@ import com.joyeria.model.CarritoItem;
 import com.joyeria.model.Producto;
 import com.joyeria.model.Usuario;
 import com.joyeria.repository.CarritoItemRepository;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

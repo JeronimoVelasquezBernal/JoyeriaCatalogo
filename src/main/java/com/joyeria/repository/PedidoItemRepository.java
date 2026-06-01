@@ -11,7 +11,7 @@ import java.util.List;
 public interface PedidoItemRepository extends JpaRepository<PedidoItem, Long> {
     List<PedidoItem> findByPedido(Pedido pedido);
 
-    @Query("SELECT pi FROM PedidoItem pi WHERE pi.pedido.fechaPedido BETWEEN :desde AND :hasta")
+    @Query("SELECT pi FROM PedidoItem pi WHERE pi.pedido.fechaPedido BETWEEN :desde AND :hasta AND pi.pedido.estado != 'CANCELADO'")
     List<PedidoItem> findByPeriodo(@Param("desde") LocalDateTime desde,
                                    @Param("hasta") LocalDateTime hasta);
 }

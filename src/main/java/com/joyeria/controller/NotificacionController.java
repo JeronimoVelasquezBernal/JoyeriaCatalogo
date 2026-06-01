@@ -35,8 +35,10 @@ public class NotificacionController {
     }
 
     @PostMapping("/leer/{id}")
-    public String marcarLeida(@PathVariable Long id) {
-        notificacionService.marcarComoLeida(id);
+    public String marcarLeida(@PathVariable Long id,
+                              @AuthenticationPrincipal UserDetails userDetails) {
+        Usuario usuario = getUsuario(userDetails);
+        notificacionService.marcarComoLeidaSiPertenece(id, usuario);
         return "redirect:/notificaciones";
     }
 

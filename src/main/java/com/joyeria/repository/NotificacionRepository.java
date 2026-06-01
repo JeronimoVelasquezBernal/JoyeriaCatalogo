@@ -9,4 +9,5 @@ public interface NotificacionRepository extends JpaRepository<Notificacion, Long
     List<Notificacion> findByUsuarioOrderByFechaCreacionDesc(Usuario usuario);
     List<Notificacion> findByUsuarioAndLeidaFalse(Usuario usuario);
     int countByUsuarioAndLeidaFalse(Usuario usuario);
+    boolean existsByUsuarioAndTituloAndLeidaFalse(Usuario usuario, String titulo);
 }

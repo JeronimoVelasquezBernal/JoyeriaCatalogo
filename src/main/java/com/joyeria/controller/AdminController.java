@@ -213,12 +213,17 @@ public class AdminController {
                 hastaDate = java.time.LocalDateTime.now();
             }
             case "personalizado" -> {
-                desdeDate = (desde != null && !desde.isEmpty())
-                        ? java.time.LocalDate.parse(desde).atStartOfDay()
-                        : java.time.LocalDate.now().withDayOfMonth(1).atStartOfDay();
-                hastaDate = (hasta != null && !hasta.isEmpty())
-                        ? java.time.LocalDate.parse(hasta).atTime(23, 59, 59)
-                        : java.time.LocalDateTime.now();
+                try {
+                    desdeDate = (desde != null && !desde.isEmpty())
+                            ? java.time.LocalDate.parse(desde).atStartOfDay()
+                            : java.time.LocalDate.now().withDayOfMonth(1).atStartOfDay();
+                    hastaDate = (hasta != null && !hasta.isEmpty())
+                            ? java.time.LocalDate.parse(hasta).atTime(23, 59, 59)
+                            : java.time.LocalDateTime.now();
+                } catch (Exception e) {
+                    desdeDate = java.time.LocalDate.now().withDayOfMonth(1).atStartOfDay();
+                    hastaDate = java.time.LocalDateTime.now();
+                }
                 resumen = finanzasService.calcular(desdeDate, hastaDate);
             }
             default -> {
