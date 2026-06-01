@@ -390,8 +390,6 @@
             </table>
         </div>
 
-        <!-- PAGINACIÓN INFERIOR -->
-        <div id="paginacionInferior" style="margin-top:1rem;"></div>
 
     </div>
 </div>
@@ -446,7 +444,6 @@
         // Controles de paginación
         const html = renderPaginacion(totalPaginas);
         document.getElementById('paginacionSuperior').innerHTML = html;
-        document.getElementById('paginacionInferior').innerHTML = html;
     }
 
     function renderPaginacion(totalPaginas) {
