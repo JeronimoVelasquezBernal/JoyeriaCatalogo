@@ -55,7 +55,7 @@
          class="notif-item">
 
         <div class="notif-tipo"
-             th:text="${notif.tipo == 'PUBLICIDAD' ? '📢' : (notif.tipo == 'STOCK' ? '⚠️' : '🔔')}">
+             th:text="${notif.tipo == 'PUBLICIDAD' ? '📢' : (notif.tipo == 'STOCK' ? '⚠️' : (notif.tipo == 'PEDIDO' ? '🛍️' : '🔔'))}">
         </div>
 
         <div style="flex:1;">

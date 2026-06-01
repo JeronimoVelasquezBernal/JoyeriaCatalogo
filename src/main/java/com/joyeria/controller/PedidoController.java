@@ -56,6 +56,7 @@ public class PedidoController {
                     : "0000";
 
             pagoService.simularPago(pedido, nombreTitular, ultimos4);
+            notificacionService.crearNotificacionPedidoConfirmado(usuario, pedido);
 
             model.addAttribute("pedido", pedido);
             model.addAttribute("notificacionesNoLeidas",

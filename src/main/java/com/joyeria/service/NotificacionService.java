@@ -1,6 +1,7 @@
 package com.joyeria.service;
 
 import com.joyeria.model.Notificacion;
+import com.joyeria.model.Pedido;
 import com.joyeria.model.Producto;
 import com.joyeria.model.Usuario;
 import com.joyeria.repository.NotificacionRepository;
@@ -28,6 +29,19 @@ public class NotificacionService {
                     .build();
             notificacionRepository.save(notificacion);
         }
+    }
+
+    public void crearNotificacionPedidoConfirmado(Usuario usuario, Pedido pedido) {
+        Notificacion notificacion = Notificacion.builder()
+                .usuario(usuario)
+                .titulo("¡Pedido confirmado! 🛍️")
+                .mensaje("Tu pedido #" + pedido.getId() +
+                        " por $" + String.format("%,.0f", pedido.getTotal()) +
+                        " ha sido recibido y está siendo procesado.")
+                .tipo("PEDIDO")
+                .leida(false)
+                .build();
+        notificacionRepository.save(notificacion);
     }
 
     public void crearNotificacionStockBajo(Usuario usuario, Producto producto) {
