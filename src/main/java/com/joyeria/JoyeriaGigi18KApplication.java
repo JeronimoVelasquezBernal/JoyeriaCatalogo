@@ -10,4 +10,4 @@ public class JoyeriaGigi18KApplication {
         SpringApplication.run(JoyeriaGigi18KApplication.class, args);
     }
 
-}
+}   

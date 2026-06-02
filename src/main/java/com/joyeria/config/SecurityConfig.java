@@ -46,7 +46,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/", "/inicio", "/productos/**",
                                 "/auth/**", "/css/**", "/js/**",
-                                "/images/**", "/webjars/**",
+                                "/images/**", "/uploads/**", "/webjars/**",
                                 "/auth/recuperar", "/auth/recuperar/**"
                         ).permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
