@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <meta charset="UTF-8"/>
+    <title>Slider - Admin Joyeria GIGI 18K</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+</head>
+<script>
+    function toggleMenu() {
+        const dropdown = document.getElementById('perfilDropdown');
+        dropdown.classList.toggle('activo');
+    }
+    document.addEventListener('click', function(e) {
+        const menu = document.querySelector('.perfil-menu');
+        if (menu && !menu.contains(e.target)) {
+            const dropdown = document.getElementById('perfilDropdown');
+            if (dropdown) dropdown.classList.remove('activo');
+        }
+    });
+</script>
+<body>
+
+<div th:replace="~{fragmentos/navbar :: navbar}"></div>
+
+<div class="admin-layout">
+    <div class="admin-sidebar">
+        <a th:href="@{/admin}">📊 Dashboard</a>
+        <a th:href="@{/admin/productos}">💎 Productos</a>
+        <a th:href="@{/admin/categorias}">🏷️ Categorías</a>
+        <a th:href="@{/admin/usuarios}">👥 Usuarios</a>
+        <a th:href="@{/admin/pedidos}">📦 Pedidos</a>
+        <a th:href="@{/admin/finanzas}">💰 Finanzas</a>
+        <a th:href="@{/admin/slider}" class="activo">🖼️ Slider</a>
+        <a th:href="@{/admin/notificaciones}">📢 Notificaciones</a>
+        <a th:href="@{/inicio}">🏠 Ver tienda</a>
+    </div>
+
+    <div class="admin-content">
+        <h1 class="admin-titulo">🖼️ Slider de Inicio</h1>
+
+        <div th:if="${mensaje}" class="alerta alerta-exito" th:text="${mensaje}"></div>
+        <div th:if="${error}" class="alerta alerta-error" th:text="${error}"></div>
+
+        <!-- FORMULARIO AGREGAR -->
+        <div style="background:#1A1A1A; border:1px solid #2A2A2A;
+                    border-radius:8px; padding:1.5rem; margin-bottom:2rem;">
+            <h3 style="color:#C9A84C; margin-bottom:1rem;">
+                <i class="fa-solid fa-plus"></i> Agregar nuevo slide
+            </h3>
+            <form th:action="@{/admin/slider/guardar}" method="post"
+                  enctype="multipart/form-data"
+                  style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                <div class="form-grupo">
+                    <label>Título</label>
+                    <input type="text" name="titulo" placeholder="Ej: Nueva Colección" required/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Subtítulo</label>
+                    <input type="text" name="subtitulo" placeholder="Ej: Joyas artesanales en oro 18K"/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Texto del botón</label>
+                    <input type="text" name="textoBoton" placeholder="Ej: Ver Colección"/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>URL del botón</label>
+                    <input type="text" name="urlBoton" placeholder="Ej: /productos o /productos?categoriaId=2"/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Orden <small style="color:#555;">(menor número = primero)</small></label>
+                    <input type="number" name="orden" value="0" min="0"/>
+                </div>
+
+                <div class="form-grupo">
+                    <label>Imagen de fondo</label>
+                    <input type="file" name="imagen" accept="image/*" style="color:white;" required/>
+                    <small style="color:#555;">Recomendado: 1920×800 px, JPG o PNG</small>
+                </div>
+
+                <div style="grid-column:1/-1;">
+                    <button type="submit" class="btn-dorado">
+                        <i class="fa-solid fa-plus"></i> Agregar slide
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- SLIDES ACTUALES -->
+        <h3 style="color:#C9A84C; margin-bottom:1rem; font-size:1rem;">Slides actuales</h3>
+
+        <div th:if="${#lists.isEmpty(slides)}"
+             style="text-align:center; padding:2rem; color:#555;">
+            No hay slides. Agrega uno arriba.
+        </div>
+
+        <div th:each="s : ${slides}"
+             style="background:#1A1A1A; border:1px solid #2A2A2A; border-radius:8px;
+                    padding:1rem; margin-bottom:1rem; display:flex;
+                    gap:1.5rem; align-items:center; flex-wrap:wrap;">
+
+            <!-- Vista previa imagen -->
+            <div style="flex-shrink:0;">
+                <img th:if="${s.imagenUrl != null}"
+                     th:src="${s.imagenUrl}"
+                     style="width:180px; height:80px; object-fit:cover;
+                            border-radius:6px; border:1px solid #2A2A2A;"/>
+                <div th:unless="${s.imagenUrl != null}"
+                     style="width:180px; height:80px; background:#0A0A0A;
+                            border-radius:6px; border:1px solid #2A2A2A;
+                            display:flex; align-items:center; justify-content:center;
+                            color:#555; font-size:0.8rem;">
+                    Sin imagen
+                </div>
+            </div>
+
+            <!-- Info -->
+            <div style="flex:1; min-width:200px;">
+                <p style="color:white; font-weight:bold; margin-bottom:0.3rem;"
+                   th:text="${s.titulo}"></p>
+                <p style="color:#aaa; font-size:0.85rem; margin-bottom:0.3rem;"
+                   th:text="${s.subtitulo}"></p>
+                <p style="color:#555; font-size:0.8rem;">
+                    Botón: <span style="color:#C9A84C;" th:text="${s.textoBoton ?: '-'}"></span>
+                    → <span th:text="${s.urlBoton ?: '-'}"></span>
+                </p>
+                <p style="color:#555; font-size:0.8rem;">
+                    Orden: <span style="color:white;" th:text="${s.orden}"></span>
+                    &nbsp;|&nbsp;
+                    Estado: <span th:text="${s.activo ? 'Activo' : 'Inactivo'}"
+                                  th:style="${s.activo} ? 'color:#43A047;' : 'color:#E53935;'"></span>
+                </p>
+            </div>
+
+            <!-- Acciones -->
+            <div style="display:flex; gap:0.5rem; flex-shrink:0;">
+                <form th:action="@{/admin/slider/eliminar/{id}(id=${s.id})}"
+                      method="post"
+                      onsubmit="return confirm('¿Eliminar este slide?')">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit"
+                            style="background:transparent; border:1px solid #E53935;
+                                   color:#E53935; padding:5px 12px; border-radius:4px;
+                                   cursor:pointer; font-size:0.85rem;">
+                        <i class="fa-solid fa-trash"></i> Eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>© 2024 <span>Joyeria GIGI 18K</span> — Todos los derechos reservados</p>
+</footer>
+</body>
+</html>

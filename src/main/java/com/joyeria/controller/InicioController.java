@@ -18,6 +18,7 @@ public class InicioController {
     private final CategoriaService categoriaService;
     private final NotificacionService notificacionService;
     private final CarritoService carritoService;
+    private final SliderService sliderService;
     private final UsuarioRepository usuarioRepository;
 
     @GetMapping({"/", "/inicio"})
@@ -25,6 +26,7 @@ public class InicioController {
                          @AuthenticationPrincipal UserDetails userDetails) {
         model.addAttribute("productos", productoService.listarActivos());
         model.addAttribute("categorias", categoriaService.listarTodas());
+        model.addAttribute("slides", sliderService.listarActivos());
 
         if (userDetails != null) {
             usuarioRepository.findByCorreo(userDetails.getUsername())

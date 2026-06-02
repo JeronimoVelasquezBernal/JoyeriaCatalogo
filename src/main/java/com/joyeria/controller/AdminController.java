@@ -30,6 +30,7 @@ public class AdminController {
     private final PedidoService pedidoService;
     private final FinanzasService finanzasService;
     private final ImagenService imagenService;
+    private final SliderService sliderService;
     private final UsuarioRepository usuarioRepository;
 
     @ModelAttribute
@@ -241,6 +242,38 @@ public class AdminController {
         redirectAttributes.addFlashAttribute("mensaje",
                 "Estado del pedido #" + id + " actualizado a " + estado);
         return "redirect:/admin/pedidos";
+    }
+
+    @GetMapping("/slider")
+    public String slider(Model model) {
+        model.addAttribute("slides", sliderService.listarTodos());
+        model.addAttribute("slide", new com.joyeria.model.SliderImagen());
+        return "admin/slider";
+    }
+
+    @PostMapping("/slider/guardar")
+    public String guardarSlide(@ModelAttribute com.joyeria.model.SliderImagen slide,
+                               @RequestParam("imagen") MultipartFile imagen,
+                               RedirectAttributes redirectAttributes) {
+        try {
+            if (!imagen.isEmpty()) {
+                slide.setImagenUrl(imagenService.guardar(imagen));
+            }
+            sliderService.guardar(slide);
+            redirectAttributes.addFlashAttribute("mensaje", "Slide guardado correctamente");
+        } catch (IOException e) {
+            redirectAttributes.addFlashAttribute("error", "Error al guardar la imagen");
+        }
+        return "redirect:/admin/slider";
+    }
+
+    @PostMapping("/slider/eliminar/{id}")
+    public String eliminarSlide(@PathVariable Long id,
+                                RedirectAttributes redirectAttributes) {
+        sliderService.buscarPorId(id).ifPresent(s -> imagenService.eliminar(s.getImagenUrl()));
+        sliderService.eliminar(id);
+        redirectAttributes.addFlashAttribute("mensaje", "Slide eliminado");
+        return "redirect:/admin/slider";
     }
 
     @GetMapping("/categorias")

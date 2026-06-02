@@ -42,7 +42,32 @@
 <div th:replace="~{fragmentos/navbar :: navbar}"></div>
 
 <!-- HERO SLIDER -->
-<section class="hero">
+<section class="hero" th:if="${!#lists.isEmpty(slides)}">
+    <div th:each="slide, stat : ${slides}"
+         th:classappend="${stat.first} ? ' activo'"
+         class="hero-slide"
+         th:style="${slide.imagenUrl != null} ?
+            'background: url(' + ${slide.imagenUrl} + ') center/cover no-repeat;' :
+            'background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);'">
+        <div class="hero-content">
+            <h1 th:text="${slide.titulo}">Título</h1>
+            <p th:text="${slide.subtitulo}">Subtítulo</p>
+            <a th:if="${slide.urlBoton != null}"
+               th:href="${slide.urlBoton}"
+               th:text="${slide.textoBoton}"
+               class="btn-dorado">Ver más</a>
+        </div>
+    </div>
+    <div class="hero-dots">
+        <div th:each="slide, stat : ${slides}"
+             th:classappend="${stat.first} ? ' activo'"
+             class="hero-dot"
+             th:onclick="'irSlide(' + ${stat.index} + ')'"></div>
+    </div>
+</section>
+
+<!-- HERO SLIDER por defecto si no hay slides configurados -->
+<section class="hero" th:unless="${!#lists.isEmpty(slides)}">
     <div class="hero-slide activo" style="background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);">
         <div class="hero-content">
             <h1>Elegancia en Oro 18K</h1>
@@ -50,25 +75,8 @@
             <a th:href="@{/productos}" class="btn-dorado">Ver Colección</a>
         </div>
     </div>
-    <div class="hero-slide" style="background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);">
-        <div class="hero-content">
-            <h1>Nuevas Manillas</h1>
-            <p>Descubre nuestra colección de manillas en oro rosa</p>
-            <a th:href="@{/productos(categoriaId=4)}" class="btn-dorado">Ver Manillas</a>
-        </div>
-    </div>
-    <div class="hero-slide" style="background: linear-gradient(135deg, #2a2a2a 0%, #0a0a0a 100%);">
-        <div class="hero-content">
-            <h1>Fabricación a Medida</h1>
-            <p>Diseñamos la joya de tus sueños</p>
-            <a href="https://wa.me/573000000000?text=Quiero%20una%20joya%20a%20medida"
-               target="_blank" class="btn-dorado">Contáctanos</a>
-        </div>
-    </div>
     <div class="hero-dots">
         <div class="hero-dot activo" onclick="irSlide(0)"></div>
-        <div class="hero-dot" onclick="irSlide(1)"></div>
-        <div class="hero-dot" onclick="irSlide(2)"></div>
     </div>
 </section>
 
