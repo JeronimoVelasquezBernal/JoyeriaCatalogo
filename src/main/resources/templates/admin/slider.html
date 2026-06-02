@@ -141,11 +141,12 @@
 
             <!-- Acciones -->
             <div style="display:flex; gap:0.5rem; flex-shrink:0;">
-                <form th:action="@{/admin/slider/eliminar/{id}(id=${s.id})}"
-                      method="post"
-                      onsubmit="return confirm('¿Eliminar este slide?')">
+                <form th:id="'form-' + ${s.id}"
+                      th:action="@{/admin/slider/eliminar/{id}(id=${s.id})}"
+                      method="post">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                    <button type="submit"
+                    <button type="button"
+                            th:onclick="'abrirModal(' + ${s.id} + ', \'' + ${s.titulo} + '\')'"
                             style="background:transparent; border:1px solid #E53935;
                                    color:#E53935; padding:5px 12px; border-radius:4px;
                                    cursor:pointer; font-size:0.85rem;">
@@ -157,8 +158,65 @@
     </div>
 </div>
 
+<!-- MODAL CONFIRMACIÓN -->
+<div id="modalEliminar"
+     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75);
+            z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:#1A1A1A; border:1px solid #C9A84C; border-radius:12px;
+                padding:2rem; max-width:400px; width:90%; text-align:center;">
+        <div style="font-size:2.5rem; margin-bottom:1rem;">🗑️</div>
+        <h3 style="color:#C9A84C; font-family:'Playfair Display',serif;
+                   margin-bottom:0.75rem;">¿Eliminar slide?</h3>
+        <p style="color:#aaa; font-size:0.9rem; margin-bottom:1.5rem;">
+            Vas a eliminar: <strong id="tituloSlide" style="color:white;"></strong>
+            <br/>Esta acción no se puede deshacer.
+        </p>
+        <div style="display:flex; gap:1rem; justify-content:center;">
+            <button onclick="cerrarModal()"
+                    style="background:transparent; border:1px solid #2A2A2A;
+                           color:#aaa; padding:0.5rem 1.5rem; border-radius:6px;
+                           cursor:pointer; font-size:0.9rem;">
+                Cancelar
+            </button>
+            <button id="btnConfirmarEliminar"
+                    style="background:#E53935; border:none; color:white;
+                           padding:0.5rem 1.5rem; border-radius:6px;
+                           cursor:pointer; font-size:0.9rem; font-weight:bold;">
+                Sí, eliminar
+            </button>
+        </div>
+    </div>
+</div>
+
 <footer class="footer">
     <p>© 2024 <span>Joyeria GIGI 18K</span> — Todos los derechos reservados</p>
 </footer>
+
+<script>
+    let formIdActual = null;
+
+    function abrirModal(id, titulo) {
+        formIdActual = id;
+        document.getElementById('tituloSlide').textContent = titulo;
+        const modal = document.getElementById('modalEliminar');
+        modal.style.display = 'flex';
+    }
+
+    function cerrarModal() {
+        document.getElementById('modalEliminar').style.display = 'none';
+        formIdActual = null;
+    }
+
+    document.getElementById('btnConfirmarEliminar').addEventListener('click', function() {
+        if (formIdActual) {
+            document.getElementById('form-' + formIdActual).submit();
+        }
+    });
+
+    // Cerrar al hacer clic fuera del modal
+    document.getElementById('modalEliminar').addEventListener('click', function(e) {
+        if (e.target === this) cerrarModal();
+    });
+</script>
 </body>
 </html>
