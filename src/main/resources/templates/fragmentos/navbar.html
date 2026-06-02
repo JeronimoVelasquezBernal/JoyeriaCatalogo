@@ -185,6 +185,219 @@
     <i class="fa-brands fa-whatsapp"></i>
 </a>
 
+<!-- ASISTENTE DE PREGUNTAS FRECUENTES -->
+<div id="faq-widget">
+
+    <!-- Botón flotante ? -->
+    <button id="faq-btn" onclick="toggleFaq()" title="Preguntas frecuentes">
+        <i class="fa-solid fa-question" id="faq-icon-open"></i>
+        <i class="fa-solid fa-xmark" id="faq-icon-close" style="display:none;"></i>
+    </button>
+
+    <!-- Panel del chat -->
+    <div id="faq-panel">
+        <div id="faq-header">
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+                <div style="background:#C9A84C; width:36px; height:36px; border-radius:50%;
+                            display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
+                    💎
+                </div>
+                <div>
+                    <p style="color:white; font-weight:bold; font-size:0.9rem; margin:0;">Asistente GIGI 18K</p>
+                    <p style="color:#43A047; font-size:0.75rem; margin:0;">● En línea</p>
+                </div>
+            </div>
+            <button onclick="toggleFaq()" style="background:transparent; border:none;
+                    color:#aaa; cursor:pointer; font-size:1rem;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div id="faq-messages">
+            <!-- Mensaje inicial del bot -->
+            <div class="faq-msg-bot">
+                <span>¡Hola! 👋 Soy el asistente de <strong>Joyeria GIGI 18K</strong>.
+                ¿En qué puedo ayudarte hoy?</span>
+            </div>
+
+            <!-- Burbujas de preguntas -->
+            <div id="faq-preguntas">
+                <p style="color:#555; font-size:0.78rem; text-align:center; margin-bottom:0.5rem;">
+                    Selecciona una pregunta:
+                </p>
+                <button class="faq-pregunta" onclick="responder(0)">¿Todas las joyas son de oro?</button>
+                <button class="faq-pregunta" onclick="responder(1)">¿Tienen garantía?</button>
+                <button class="faq-pregunta" onclick="responder(2)">¿Hacen joyas a medida?</button>
+                <button class="faq-pregunta" onclick="responder(3)">¿A qué ciudades hacen envíos?</button>
+                <button class="faq-pregunta" onclick="responder(4)">¿Cuánto tarda el envío?</button>
+                <button class="faq-pregunta" onclick="responder(5)">¿Cómo hago un pedido?</button>
+                <button class="faq-pregunta" onclick="responder(6)">¿Métodos de pago?</button>
+                <button class="faq-pregunta" onclick="responder(7)">¿Puedo devolver una joya?</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #faq-widget { position:fixed; bottom:5.5rem; right:1.5rem; z-index:9000; font-family:'Lato',sans-serif; }
+
+    #faq-btn {
+        width:52px; height:52px; border-radius:50%; background:#C9A84C;
+        border:none; cursor:pointer; box-shadow:0 4px 15px rgba(201,168,76,0.4);
+        font-size:1.3rem; color:#0A0A0A; display:flex; align-items:center;
+        justify-content:center; transition:transform 0.2s;
+        margin-left:auto;
+    }
+    #faq-btn:hover { transform:scale(1.1); }
+
+    #faq-panel {
+        display:none; position:absolute; bottom:65px; right:0;
+        width:320px; background:#1A1A1A; border:1px solid #2A2A2A;
+        border-radius:16px; box-shadow:0 8px 32px rgba(0,0,0,0.6);
+        overflow:hidden; animation:faqSlide 0.25s ease;
+    }
+    @keyframes faqSlide {
+        from { opacity:0; transform:translateY(10px); }
+        to   { opacity:1; transform:translateY(0); }
+    }
+
+    #faq-header {
+        background:#111; padding:0.75rem 1rem;
+        display:flex; justify-content:space-between; align-items:center;
+        border-bottom:1px solid #2A2A2A;
+    }
+
+    #faq-messages {
+        padding:1rem; max-height:360px; overflow-y:auto;
+        display:flex; flex-direction:column; gap:0.75rem;
+    }
+    #faq-messages::-webkit-scrollbar { width:4px; }
+    #faq-messages::-webkit-scrollbar-track { background:#0A0A0A; }
+    #faq-messages::-webkit-scrollbar-thumb { background:#2A2A2A; border-radius:4px; }
+
+    .faq-msg-bot {
+        background:#111; border:1px solid #2A2A2A; border-radius:12px 12px 12px 2px;
+        padding:0.6rem 0.9rem; color:#ddd; font-size:0.85rem; line-height:1.5;
+        max-width:90%;
+    }
+    .faq-msg-user {
+        background:rgba(201,168,76,0.15); border:1px solid rgba(201,168,76,0.3);
+        border-radius:12px 12px 2px 12px; padding:0.6rem 0.9rem;
+        color:#C9A84C; font-size:0.85rem; align-self:flex-end; max-width:90%;
+    }
+
+    #faq-preguntas {
+        display:flex; flex-direction:column; gap:0.4rem; margin-top:0.25rem;
+    }
+    .faq-pregunta {
+        background:#0A0A0A; border:1px solid #2A2A2A; border-radius:20px;
+        color:#aaa; font-size:0.8rem; padding:0.45rem 0.9rem;
+        cursor:pointer; text-align:left; transition:all 0.15s;
+    }
+    .faq-pregunta:hover {
+        border-color:#C9A84C; color:#C9A84C; background:rgba(201,168,76,0.05);
+    }
+
+    #faq-volver {
+        background:transparent; border:1px solid #2A2A2A; border-radius:20px;
+        color:#555; font-size:0.78rem; padding:0.35rem 0.8rem;
+        cursor:pointer; margin-top:0.25rem; width:100%;
+    }
+    #faq-volver:hover { color:#aaa; border-color:#aaa; }
+</style>
+
+<script>
+    const faqRespuestas = [
+        {
+            p: "¿Todas las joyas son de oro?",
+            r: "✅ Sí, <strong>todas nuestras joyas son en oro de 18K</strong>. Trabajamos exclusivamente con oro de alta pureza, garantizando la calidad y durabilidad de cada pieza."
+        },
+        {
+            p: "¿Tienen garantía?",
+            r: "🛡️ ¡Claro que sí! Todas nuestras joyas cuentan con <strong>certificado de garantía de por vida sobre el material</strong>. Si presentas algún defecto de fabricación, lo resolvemos sin costo."
+        },
+        {
+            p: "¿Hacen joyas a medida?",
+            r: "✨ Sí, fabricamos joyas personalizadas. Puedes contactarnos por <strong>WhatsApp</strong> y nuestros orfebres diseñarán la joya de tus sueños según tus especificaciones."
+        },
+        {
+            p: "¿A qué ciudades hacen envíos?",
+            r: "🚚 Realizamos envíos a <strong>todo el territorio colombiano</strong>. Utilizamos transportadoras certificadas para garantizar que tu joya llegue en perfectas condiciones."
+        },
+        {
+            p: "¿Cuánto tarda el envío?",
+            r: "📦 El tiempo de entrega es de <strong>2 a 5 días hábiles</strong> dependiendo de tu ciudad. Ciudades principales suelen recibir en 2-3 días."
+        },
+        {
+            p: "¿Cómo hago un pedido?",
+            r: "🛒 Es muy fácil: <strong>1)</strong> Crea tu cuenta, <strong>2)</strong> agrega las joyas al carrito, <strong>3)</strong> completa tus datos de envío y <strong>4)</strong> realiza el pago. ¡Listo!"
+        },
+        {
+            p: "¿Métodos de pago?",
+            r: "💳 Aceptamos <strong>tarjetas débito y crédito</strong>. El pago es 100% seguro y procesado a través de nuestra pasarela certificada."
+        },
+        {
+            p: "¿Puedo devolver una joya?",
+            r: "🔄 Aceptamos devoluciones dentro de los <strong>3 días hábiles</strong> después de recibir el pedido, siempre que la joya esté en perfectas condiciones y sin uso. Contáctanos por WhatsApp para iniciar el proceso."
+        }
+    ];
+
+    function toggleFaq() {
+        const panel = document.getElementById('faq-panel');
+        const iconOpen = document.getElementById('faq-icon-open');
+        const iconClose = document.getElementById('faq-icon-close');
+        const abierto = panel.style.display === 'flex';
+        panel.style.display = abierto ? 'none' : 'flex';
+        panel.style.flexDirection = 'column';
+        iconOpen.style.display = abierto ? '' : 'none';
+        iconClose.style.display = abierto ? 'none' : '';
+    }
+
+    function responder(i) {
+        const faq = faqRespuestas[i];
+        const msgs = document.getElementById('faq-messages');
+        const preguntas = document.getElementById('faq-preguntas');
+
+        // Ocultar burbujas
+        preguntas.style.display = 'none';
+
+        // Mensaje del usuario
+        const msgUser = document.createElement('div');
+        msgUser.className = 'faq-msg-user';
+        msgUser.textContent = faq.p;
+        msgs.appendChild(msgUser);
+
+        // Respuesta del bot con pequeño delay
+        setTimeout(() => {
+            const msgBot = document.createElement('div');
+            msgBot.className = 'faq-msg-bot';
+            msgBot.innerHTML = faq.r;
+            msgs.appendChild(msgBot);
+
+            // Botón volver
+            const btnVolver = document.createElement('button');
+            btnVolver.id = 'faq-volver';
+            btnVolver.innerHTML = '← Ver otras preguntas';
+            btnVolver.onclick = volverPreguntas;
+            msgs.appendChild(btnVolver);
+
+            msgs.scrollTop = msgs.scrollHeight;
+        }, 400);
+    }
+
+    function volverPreguntas() {
+        const msgs = document.getElementById('faq-messages');
+        const preguntas = document.getElementById('faq-preguntas');
+
+        // Eliminar mensajes de la conversación (dejar solo el inicial)
+        while (msgs.children.length > 2) {
+            msgs.removeChild(msgs.lastChild);
+        }
+        preguntas.style.display = 'flex';
+        msgs.scrollTop = 0;
+    }
+</script>
+
 <script>
     function toggleMenu() {
         const dropdown = document.getElementById('perfilDropdown');
