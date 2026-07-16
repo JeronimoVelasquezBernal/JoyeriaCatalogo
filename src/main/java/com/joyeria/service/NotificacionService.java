@@ -46,8 +46,8 @@ public class NotificacionService {
 
     public void crearNotificacionStockBajo(Usuario usuario, Producto producto) {
         String titulo = "¡Pocas unidades!";
-        // Evitar duplicados: no crear si ya existe una notificación no leída igual
-        if (notificacionRepository.existsByUsuarioAndTituloAndLeidaFalse(usuario, titulo)) {
+        // Evitar duplicados: no crear si ya existe una notificación no leída para este producto
+        if (notificacionRepository.existsByUsuarioAndTituloAndMensajeContainingAndLeidaFalse(usuario, titulo, producto.getNombre())) {
             return;
         }
         Notificacion notificacion = Notificacion.builder()

@@ -29,6 +29,7 @@ public class Notificacion {
     @Column(nullable = false)
     private String tipo;
 
+    @Builder.Default
     @Column(nullable = false)
     private boolean leida = false;
 

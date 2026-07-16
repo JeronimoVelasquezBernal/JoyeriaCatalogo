@@ -28,7 +28,7 @@
 @REM ----------------------------------------------------------------------------
 
 @REM Force Java 21 for this project
-@SET JAVA_HOME=C:\Users\USER\.jdks\ms-21.0.11
+@SET JAVA_HOME=C:\Program Files\Java\jdk-21
 @SET PATH=%JAVA_HOME%\bin;%PATH%
 
 @IF "%__MVNW_ARG0_NAME__%"=="" (SET __MVNW_ARG0_NAME__=%~nx0)

@@ -29,9 +29,11 @@ public class SliderImagen {
     @Column(name = "imagen_url")
     private String imagenUrl;
 
+    @Builder.Default
     @Column(nullable = false)
     private Integer orden = 0;
 
+    @Builder.Default
     @Column(nullable = false)
     private boolean activo = true;
 }

@@ -27,6 +27,7 @@ public class Producto {
     @Column(nullable = false)
     private Integer stock;
 
+    @Builder.Default
     @Column(nullable = false)
     private Double costo = 0.0;
 
@@ -42,6 +43,7 @@ public class Producto {
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
 
+    @Builder.Default
     @Column(nullable = false)
     private boolean activo = true;
 }

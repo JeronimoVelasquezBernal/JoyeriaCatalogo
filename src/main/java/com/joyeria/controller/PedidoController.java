@@ -10,6 +10,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/pedidos")
@@ -45,6 +46,7 @@ public class PedidoController {
                             @RequestParam String nombreTitular,
                             @RequestParam String numeroTarjeta,
                             @AuthenticationPrincipal UserDetails userDetails,
+                            RedirectAttributes redirectAttributes,
                             Model model) {
         try {
             Usuario usuario = getUsuario(userDetails);
@@ -65,7 +67,7 @@ public class PedidoController {
             model.addAttribute("usuarioNombre", usuario.getNombre());
             return "pedidos/confirmacion";
         } catch (Exception e) {
-            model.addAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/carrito";
         }
     }

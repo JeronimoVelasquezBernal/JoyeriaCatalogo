@@ -26,6 +26,7 @@ public class TokenRecuperacion {
     @Column(name = "fecha_expiracion", nullable = false)
     private LocalDateTime fechaExpiracion;
 
+    @Builder.Default
     @Column(nullable = false)
     private boolean usado = false;
 
